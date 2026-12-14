@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Parametric rolling contribution profile 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "exchange_version",
+    "model",
+    "revision",
+    "basis",
+    "domain",
+    "parameters",
+    "case"
+  ],
+  "properties": {
+    "exchange_version": {
+      "const": "0.1"
+    },
+    "model": {
+      "const": "parametric"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "basis": {
+      "enum": [
+        "synthetic",
+        "published",
+        "private"
+      ]
+    },
+    "domain": {
+      "const": "principal-parametric-roll"
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "natural_period_s",
+        "damping_ratio",
+        "mean_gm_m",
+        "gm_half_range_m",
+        "righting_arms"
+      ],
+      "properties": {
+        "natural_period_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Natural period at this loading, s."
+        },
+        "damping_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Fraction of critical damping, dimensionless."
+        },
+        "mean_gm_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Mean transverse metacentric height, m."
+        },
+        "gm_half_range_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Half the peak-to-peak GM variation, m. Keep below mean GM in this profile."
+        },
+        "righting_arms": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 2
+            }
+          ],
+          "description": "Optional physics data. Use null when unavailable, otherwise rows [heel in rad, minimum GZ in m, maximum GZ in m], starting at zero heel with increasing angles."
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "encounter_period_s"
+      ],
+      "properties": {
+        "encounter_period_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Period of the restoring variation as experienced by the moving vessel, s."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Coupled sailing ship dynamics contribution profile 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "exchange_version",
+    "model",
+    "revision",
+    "basis",
+    "domain",
+    "parameters",
+    "case"
+  ],
+  "properties": {
+    "exchange_version": {
+      "const": "0.1"
+    },
+    "model": {
+      "const": "coupled"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "basis": {
+      "enum": [
+        "synthetic",
+        "published",
+        "private"
+      ]
+    },
+    "domain": {
+      "const": "planar-sailing-with-heel"
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mass_kg",
+        "waterline_m",
+        "roll_inertia_kg_m2",
+        "yaw_inertia_kg_m2",
+        "righting_length_m",
+        "roll_damping_nms",
+        "keel_area_m2",
+        "rudder_area_m2",
+        "resistance"
+      ],
+      "properties": {
+        "mass_kg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Displacement mass, kg."
+        },
+        "waterline_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Waterline length, m."
+        },
+        "roll_inertia_kg_m2": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Effective roll inertia, kg m²."
+        },
+        "yaw_inertia_kg_m2": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Effective yaw inertia, kg m²."
+        },
+        "righting_length_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Righting arm divided by sine of heel, m, in this approximation."
+        },
+        "roll_damping_nms": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Linear roll damping coefficient, N m s/rad."
+        },
+        "keel_area_m2": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Keel area, m²."
+        },
+        "rudder_area_m2": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Rudder area, m²."
+        },
+        "resistance": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number",
+                "minimum": 0
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "description": "[Speed through water in m/s, upright calm resistance magnitude in N]. Start at [0, 0] and increase speed. Use linear interpolation inside the table only."
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surge_mps",
+        "sway_mps",
+        "yaw_rate_rad_s",
+        "step_s",
+        "heel_rad",
+        "roll_rad_s",
+        "heading_rad",
+        "rudder_rad",
+        "wind_en_mps",
+        "current_en_mps",
+        "boom_deg",
+        "clew_deg"
+      ],
+      "properties": {
+        "surge_mps": {
+          "type": "number",
+          "description": "Forward velocity through water, m/s."
+        },
+        "sway_mps": {
+          "type": "number",
+          "description": "Starboard velocity through water, m/s."
+        },
+        "yaw_rate_rad_s": {
+          "type": "number",
+          "description": "Positive to starboard, rad/s."
+        },
+        "step_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Integration interval, s."
+        },
+        "heel_rad": {
+          "type": "number",
+          "minimum": -3.141592653589793,
+          "maximum": 3.141592653589793,
+          "description": "Heel in rad, positive starboard rail down."
+        },
+        "roll_rad_s": {
+          "type": "number",
+          "description": "Roll rate in rad/s."
+        },
+        "heading_rad": {
+          "type": "number",
+          "minimum": -3.141592653589793,
+          "maximum": 3.141592653589793,
+          "description": "Heading clockwise from north, rad, wrapped to ±π."
+        },
+        "rudder_rad": {
+          "type": "number",
+          "minimum": -3.141592653589793,
+          "maximum": 3.141592653589793,
+          "description": "Starboard command positive, rad."
+        },
+        "wind_en_mps": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "True wind velocity toward [east, north], m/s."
+        },
+        "current_en_mps": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Water velocity toward [east, north], m/s."
+        },
+        "boom_deg": {
+          "type": "number",
+          "description": "Actual boom from aft, degrees, positive starboard."
+        },
+        "clew_deg": {
+          "type": "number",
+          "description": "Actual clew from aft, degrees, positive starboard."
+        }
+      }
+    }
+  }
+}

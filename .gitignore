@@ -1,0 +1,36 @@
+# Only the two synthetic reference fixtures are tracked.
+*.[wW][mM][mM][oO][dD][eE][lL]
+!/ship-performance/format/reduced.wmmodel
+!/ship-performance/format/full.wmmodel
+__pycache__/
+
+# Keep local inputs, exports, credentials and build products out of commits.
+# Existing tracked examples remain versioned. Review new public fixtures explicitly.
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.json
+*.jsonl
+*.csv
+*.tsv
+*.nmea
+*.parquet
+*.sqlite*
+*.db
+*.xlsx
+*.zip
+*.tar*
+*.bundle
+*.pdf
+*.aux
+*.out
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.so
+*.dylib
+*.dll
+/private/
+/local/

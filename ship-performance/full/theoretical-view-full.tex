@@ -1,0 +1,149 @@
+% Theoretical view | SL-Mar Hydrodynamics
+% Self-contained. Compile twice with pdflatex, or use latexmk -pdf.
+% No shell escape, external figures or private datasets are required.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[semibold]{sourcesanspro}
+\usepackage{amsmath,newtxmath}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,left=22mm,right=22mm,top=24mm,bottom=24mm,headheight=24pt,headsep=13pt,footskip=32pt]{geometry}
+\usepackage{fancyhdr,xcolor}
+\usepackage{hyperref,bookmark}
+\definecolor{navy}{HTML}{123650}
+\definecolor{blue}{HTML}{265C7C}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{ink}{HTML}{1E3544}
+\definecolor{muted}{HTML}{506678}
+\definecolor{gold}{HTML}{95520D}
+\definecolor{pale}{HTML}{EAF4F2}
+\definecolor{rulegray}{HTML}{B5C9D0}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=blue,pdftitle={Theoretical view | Full ship performance model},
+ pdfsubject={Ship performance models},
+ pdfauthor={SL-Mar Hydrodynamics},pdfdisplaydoctitle=true,bookmarksopen=true}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\sffamily\bfseries\color{navy}SL-MAR\quad{\color{sea}HYDRODYNAMICS}}
+\rhead{\sffamily\color{navy}Theoretical view\quad{\color{muted}\small Research edition}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\lfoot{\small\sffamily\color{muted}\hyperlink{power}{Equations}\quad / \quad \hyperlink{refs-ship-performance}{State of the art}}
+\rfoot{\small\sffamily\color{muted}14 Dec 2026\quad{\color{navy}\bfseries\thepage\ / 3}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\linespread{1.055}
+\newcommand{\sheet}[5]{%
+ \ifnum\value{page}>0\relax\clearpage\fi
+ \hypertarget{#1}{}\bookmark[dest=#1,level=0]{#2 / #3}%
+ {\sffamily\bfseries\color{sea}\MakeUppercase{#2}\hfill{\color{gold}\small #4}\par}
+ \vspace{3pt}{\sffamily\bfseries\fontsize{25}{28}\selectfont\color{navy}#3\par}
+ \vspace{2pt}{\large\color{blue}#5\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{navy}#1\par}\nopagebreak}
+\newcommand{\limit}[1]{\par\smallskip\textsf{\textbf{\color{gold}Limits.}}\enspace #1\par}
+\newcommand{\checkcase}[2]{%
+ \par\vfill\begingroup\setlength{\fboxsep}{10pt}%
+ \noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+ \textsf{\bfseries\color{sea}#1}\quad #2}}\par\endgroup}
+\newcommand{\trace}[1]{\par\smallskip{\sffamily\small\color{muted}#1\par}}
+\newcommand{\vct}[1]{\boldsymbol{#1}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\newcommand{\GM}{\mathrm{GM}}
+\newcommand{\GZ}{\mathrm{GZ}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\citekey}[1]{\hyperlink{ref-#1}{\textsf{\small [#1]}}}
+\newcommand{\source}[6]{%
+ \par\addvspace{\entrygap}\hypertarget{ref-#1}{}%
+ {\sffamily\bfseries\color{navy}[#1]\enspace #3}\hfill{\small\sffamily\color{gold}#2}\par
+ \href{#6}{\textit{#4}}\quad #5\par}
+\newcommand{\entrygap}{12pt}
+\begin{document}
+\color{ink}
+
+\sheet{power}{Full ship performance model}{Speed, power and fuel}{Shared equations}
+{What power does a ship need to hold a given speed through the water?}
+
+\topic{A steady operating point}
+Let $V$ be speed through water in knots, $v=0.514444\,V$ in m/s and $T$ mean draught in metres. In the fitted form, propulsion brake power demand in kW is
+\[
+ P_{\rm req}=P_0+P_{\rm air}+P_{\rm sea},\qquad P_0=a V^b T^c .
+\]
+The exponents $b,c$ are dimensionless. The units of $a$ depend on the speed and draught units. Use radians in trigonometric functions. $P_0$ includes the still-air contribution at the clean reference condition.
+
+\topic{Wind relative to the moving ship\enspace \citekey{43}}
+For true wind speed $U$ in m/s, frontal area $A$ in m$^2$, density $\rho_a$ in kg/m$^3$ and drag coefficient $C_D$, the longitudinal wind approximation gives
+\[
+ P_{\rm air}=\frac{\rho_a C_D A}{2000}
+ \left[(v+U\cos\alpha)^2-v^2\right]v .
+\]
+Directions are measured \emph{from} the bow. Head wind has $\alpha=0$. The subtraction makes the increment zero in still air. The factor 2000 combines the dynamic pressure factor and the conversion from W to kW.
+
+\topic{Wind sea and swell\enspace \citekey{28}\,\citekey{30}}
+Let $H$ and $S$ be total and swell significant heights in metres, $\beta$ the wave direction and $\gamma$ the swell direction relative to the bow. Set $h(x)=\max(\cos x,0)$ and $W^2=\max(H^2-S^2,0)$. For separate swell information,
+\[
+ P_{\rm sea}=V\left[W^2\left(c_1 h(\beta)+c_2\sin^2\beta\right)
+                    +c_3 S^2 h(\gamma)\right].
+\]
+The nonnegative $c_i$ use kW per knot per m$^2$. The beam term remains active in quartering seas. Missing swell data require a separate combined-sea convention.
+
+\topic{Two ways to use the same equations\enspace \citekey{31}}
+At specified $V$, evaluate demand directly. At available power $P_*$, solve $P_{\rm req}(V)-P_*=0$ over a feasible speed interval. Check that the root is bracketed. With power $P$ actually applied, specific fuel consumption $s$ in g/kWh and elapsed time $t$ in hours, fuel is $10^{-6}Pst$ tonnes. Use speed over ground for passage time.
+
+\limit{Steady ahead operation. The frontal wind term omits transverse loads and becomes unreliable in strong overtaking winds. Power clipping alone cannot establish attainable speed.}
+
+\checkcase{Unit check}{At 3,000 kW and 180 g/kWh, two hours consume 1.080 t. At the same power, a 20 NM leg at 8 kn over ground takes 2.5 h and consumes 1.350 t.}
+\trace{Shared power law. The wind and wave terms are SL-Mar approximations.}
+
+\sheet{full}{Ship performance models}{Full model}{Method summary}
+{Which parts of measured power and fuel demand can be estimated separately?}
+
+\topic{A common equation with a different fit}
+The full model uses the power balance on page 1. Its nine fitted quantities are three calm-water coefficients $(a,b,c)$, three wave coefficients $(c_1,c_2,c_3)$ and three specific fuel consumption values $(s_1,s_2,s_3)$ at specified loads. Windage is determined separately. Fitting wind and waves together is difficult when stronger winds coincide with higher seas.
+
+\topic{From mechanical work to fuel\enspace \citekey{IT}}
+For torque $Q$ in N\,m and rotation rate $n$ in revolutions per second, shaft power is $P_{\rm shaft}=2\pi n Q/1000$ in kW. Before comparing it with brake power, establish the sensor position, transmission losses and any shaft-generator take-off.
+
+Let $\ell=P/P_{\rm MCR}$ be the fraction of maximum continuous rating at applied brake power $P$. Between successive load points $\ell_i$ and $\ell_{i+1}$, use
+\[
+ s(\ell)=s_i+\frac{\ell-\ell_i}{\ell_{i+1}-\ell_i}(s_{i+1}-s_i),
+ \qquad
+ F=\frac{1}{10^6}\sum_j P_j\,s(\ell_j)\,\Delta t_j .
+\]
+Hold the endpoint values outside the tabulated range and flag extrapolation. Here $s$ is in g/kWh, $\Delta t$ in hours and $F$ in tonnes. Averaging power before evaluating $s$ can bias the fuel integral.
+
+\topic{Identify the terms in stages\enspace \citekey{30}\,\citekey{31}}
+First estimate the consumption curve from paired fuel and power readings. Reconcile the integrated power signal with metered fuel before fitting hull resistance. Fit the calm-water curve in low wind and waves. In higher seas, form the residual
+\[
+ y_j=P_{{\rm obs},j}-P_{0,j}-P_{{\rm air},j}
+ \quad\text{and fit}\quad
+ y_j\simeq c_1 f_{1j}+c_2 f_{2j}+c_3 f_{3j},\quad c_i\geq 0 .
+\]
+The three features $f_i$ are the speed-weighted head sea, beam sea and head swell terms on page 1. Reconcile the final power level against whole fuel intervals. A lack of different headings or loading states makes individual effects hard to distinguish.
+
+\limit{The retrospective comparison refitted calm and wave terms using hourly fuel, holding the consumption curve fixed. It excluded the scored passage but could use later observations.}
+
+\checkcase{Walk-forward evidence}{The published case compares forecasts frozen at each update with later fuel and distance logs. It mainly tests short lead times. Whole-passage forecasts at departure require a separate test.}
+\trace{Ship modelling in WindMar, sections 5 to 7. \quad \href{https://www.linkedin.com/pulse/maritime-weather-routing-does-counterfactual-voyage-really-laignel-zzizf/}{Laignel (2026), walk-forward case study, Test 1.}}
+
+\sheet{refs-ship-performance}{Full ship performance model}{State of the art}{Selected references}
+{Which results inform the equations, and which give an independent comparison?}
+\begingroup\small\setlength{\parskip}{1pt}
+Numbers follow the SL-Mar Lab NAVMAR review, \emph{Naval hydrodynamics for the ship and yacht simulators} (13 December 2026). Letters mark additional sources. The label records the material consulted in the review or supplement. Select a short title to open its source.\par
+\vspace{4pt}
+\normalsize
+\source{28}{Record only}{Liu and Papanikolaou (2020)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2020.107357}}{Added resistance at arbitrary wave headings}{Compare the directional response with the three fitted sea terms. Their heading weights and swell split are local approximations.}{https://doi.org/10.1016/j.oceaneng.2020.107357}
+\source{31}{Abstract only}{Mittendorf et al. (2023)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2023.113892}}{Added resistance from fleet monitoring data}{A reference for comparing wave estimates with onboard observations. The SL-Mar passage scores come from a separate study.}{https://doi.org/10.1016/j.oceaneng.2023.113892}
+\source{30}{Abstract only}{Mittendorf et al. (2022)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2022.111040}}{Uncertainty in semi-empirical wave resistance}{Compare errors by sea state and heading. A passage mean can mask a directional bias.}{https://doi.org/10.1016/j.oceaneng.2022.111040}
+\source{IT}{Text consulted}{ITTC (2024), 7.5-04-01-01.1, Rev. 08}{Speed and power trials}{Use the trial procedure to check power definitions, measurements and corrections. The retrospective passage fit follows a different protocol.}{https://www.ittc.info/media/11972/75-04-01-011.pdf}
+\source{43}{Record only}{Blendermann (1994)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/0167-6105(94)90067-1}}{Identification of wind loads on ships}{A broader wind-load model for comparison. The scalar axial approximation here omits lateral force and yaw.}{https://doi.org/10.1016/0167-6105(94)90067-1}
+\endgroup
+\topic{Evidence for this model}
+The case study evaluates the forecasting system as a whole. It does not isolate a specific model revision. Arrival time was excluded because the endpoints differed. Vessel records and results remain private.
+\checkcase{Next test}{How accurately do forecasts frozen at departure predict fuel and duration on successive unseen passages with matching endpoints?}
+\end{document}

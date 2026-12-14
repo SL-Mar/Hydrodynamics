@@ -1,0 +1,62 @@
+[
+  {
+    "folder": "pySailingVLM",
+    "archive": "pySailingVLM.tar.gz",
+    "url": "https://codeload.github.com/orgSailingVLM/pySailingVLM/tar.gz/99d53f4833d903e3d1c2d01197efcb33fca8d4b3",
+    "sha256": "bc4e2528be86b9247d1c06f60bfaee7e84b49076a0d3a43d82d359097ae039f4"
+  },
+  {
+    "folder": "cn",
+    "archive": "cn-pinned.tar.gz",
+    "url": "https://gitlab.com/api/v4/projects/54731355/repository/archive.tar.gz?sha=f2ec3867988fe94df1e34e3c34f3de310ebf3ffe",
+    "sha256": "0daf760735454136a0615233d05ee7e652972a309dbacbf541aec2ec7a7dd37c"
+  },
+  {
+    "folder": "xwasp",
+    "archive": "xwasp.tar.gz",
+    "url": "https://gitlab.com/api/v4/projects/33151144/repository/archive.tar.gz?sha=7dca0ad7e1e3a72bc72049d39b8d91a3a3050dc6",
+    "sha256": "1078cfad004bee10c0d56755640ce8d4df4f0ed11ddfd6bf47e6ac127376cc09"
+  },
+  {
+    "folder": "deps/xdyn",
+    "archive": "xdyn.tgz",
+    "url": "https://gitlab.com/api/v4/projects/sirehna_naval_group%2Fsirehna%2Fxdyn/repository/archive.tar.gz?sha=7c4865a89b57d24bb0fe0bef92656092ad2f383b",
+    "sha256": "97b4fa72f5330a7de0ed8efce2a25920f3a6be436f5e3999536f7955c8fd7fd2"
+  },
+  {
+    "folder": "deps/ssc",
+    "archive": "ssc.tgz",
+    "url": "https://gitlab.com/api/v4/projects/sirehna_naval_group%2Fsirehna%2Fscientific_computing/repository/archive.tar.gz?sha=ec7f7c36193965db45aa76549a9bd5f4a0c3e053",
+    "sha256": "0537ec733b3f1cd2bd42d041933410fecf696dd4b71177a6ebcc53c54b5e2544"
+  },
+  {
+    "folder": "deps/mathtoolbox",
+    "archive": "mathtoolbox.tgz",
+    "url": "https://codeload.github.com/yuki-koyama/mathtoolbox/tar.gz/2fd2302e65768f484e4b81fafb9be7129e1d161c",
+    "sha256": "920d268e1559cef9a0e57297073b7212ebcfd4707c845ce1fa14644213c59b54"
+  },
+  {
+    "folder": "deps/eigen3",
+    "archive": "eigen3.tgz",
+    "url": "https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz",
+    "sha256": "8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72"
+  },
+  {
+    "folder": "deps/googletest",
+    "archive": "googletest.tgz",
+    "url": "https://codeload.github.com/google/googletest/tar.gz/refs/tags/release-1.12.1",
+    "sha256": "81964fe578e9bd7c94dfdb09c8e4d6e6759e19967e397dbea48d1c10e45d0df2"
+  },
+  {
+    "folder": "deps/yaml-cpp",
+    "archive": "yaml-cpp.tgz",
+    "url": "https://codeload.github.com/jbeder/yaml-cpp/tar.gz/refs/tags/release-0.3.0",
+    "sha256": "ab8d0e07aa14f10224ed6682065569761f363ec44bc36fcdb2946f6d38fe5a89"
+  },
+  {
+    "folder": "deps/boost",
+    "archive": "boost.tgz",
+    "url": "https://github.com/boostorg/boost/releases/download/boost-1.82.0/boost-1.82.0.tar.gz",
+    "sha256": "b62bd839ea6c28265af9a1f68393eda37fab3611425d3b28882d8e424535ec9d"
+  }
+]

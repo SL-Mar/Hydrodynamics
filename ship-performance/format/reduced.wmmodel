@@ -1,0 +1,71 @@
+{
+  "schema_version": "2.1",
+  "model_version": 1,
+  "parent_version": null,
+  "model_type": "fitted",
+  "roll_model_type": "physics-gm",
+  "vessel_specs": {
+    "mcr_kw": 6000,
+    "draft_laden": 8.5,
+    "draft_ballast": 6.5,
+    "frontal_area_laden": 400,
+    "frontal_area_ballast": 500
+  },
+  "calibration": {},
+  "seakeeping": {},
+  "hull_events": [],
+  "fouling": {
+    "provenance": "not-assessed",
+    "curve": []
+  },
+  "provenance": {
+    "created_at": "2000-01-01T00:00:00+00:00",
+    "source_type": "imported",
+    "vessel_name": "SYNTHETIC"
+  },
+  "propulsion": {
+    "form": "fitted",
+    "params": {
+      "mcr_kw": 6000,
+      "calm_water": {
+        "a": 0.375,
+        "b": 3,
+        "c": 1
+      },
+      "wind": {
+        "method": "windage",
+        "rho_air": 1.225,
+        "cd": 0.8,
+        "area_laden_m2": 400,
+        "area_ballast_m2": 500,
+        "draught_laden_threshold_m": 7.5
+      },
+      "waves": {
+        "hs_basis": "windsea-derived",
+        "coef": [
+          5,
+          2,
+          5
+        ]
+      },
+      "sfoc": {
+        "type": "piecewise_linear_load",
+        "load_gkwh": [
+          [
+            0.2,
+            180
+          ],
+          [
+            1,
+            180
+          ]
+        ]
+      },
+      "loading": {
+        "draught_laden_m": 8.5,
+        "draught_ballast_m": 6.5,
+        "laden_threshold_m": 7.5
+      }
+    }
+  }
+}

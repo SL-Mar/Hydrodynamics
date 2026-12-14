@@ -1,0 +1,51 @@
+{
+  "exchange_version": "0.1",
+  "model": "coupled",
+  "revision": 1,
+  "basis": "synthetic",
+  "domain": "planar-sailing-with-heel",
+  "parameters": {
+    "mass_kg": 3000,
+    "waterline_m": 9,
+    "roll_inertia_kg_m2": 4800,
+    "yaw_inertia_kg_m2": 14000,
+    "righting_length_m": 0.8,
+    "roll_damping_nms": 500,
+    "keel_area_m2": 2,
+    "rudder_area_m2": 0.6,
+    "resistance": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        400
+      ],
+      [
+        4,
+        2000
+      ]
+    ]
+  },
+  "case": {
+    "surge_mps": 2,
+    "sway_mps": 0,
+    "yaw_rate_rad_s": 0,
+    "step_s": 0.1,
+    "heel_rad": 0,
+    "roll_rad_s": 0,
+    "heading_rad": 0,
+    "rudder_rad": 0,
+    "wind_en_mps": [
+      -4,
+      -5
+    ],
+    "current_en_mps": [
+      0,
+      0
+    ],
+    "boom_deg": -12,
+    "clew_deg": -12
+  }
+}

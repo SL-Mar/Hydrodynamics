@@ -1,0 +1,19 @@
+{
+  "exchange_version": "0.1",
+  "model": "synchronous",
+  "revision": 1,
+  "basis": "synthetic",
+  "domain": "linear-direct-roll",
+  "parameters": {
+    "natural_period_s": 12,
+    "damping_ratio": 0.05,
+    "length_m": 120,
+    "excitation": "limited-slope"
+  },
+  "case": {
+    "wave_period_s": 12,
+    "hs_m": 1,
+    "from_bow_rad": 1.5707963267948966,
+    "stw_mps": 4
+  }
+}

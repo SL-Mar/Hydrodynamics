@@ -1,0 +1,113 @@
+# SL-Mar Hydrodynamics
+
+Eight models across four families. Each **Theoretical view** explains the physics, assumptions and limits, with references to the state of the art.
+
+[Collected PDF](theoretical-view.pdf) · [LaTeX source](theoretical-view.tex) · [Rust source](sailing-ship-dynamics/sail-aerodynamics/solver/src/) · [Verification examples](README.md#verification)
+
+## Contribute a ship model
+
+[**Choose a specification and download a template**](CONTRIBUTING.md#model-files) · [Check a file](CONTRIBUTING.md#check-a-file) · [Run a solver](ADAPTERS.md) · [Send a contribution](CONTRIBUTING.md#send-a-contribution)
+
+The [WindMar examples](ship-performance/format/README.md) use the fitted JSON format. The six other templates are draft exchange formats for engineering review. You can check all eight locally without running the simulators.
+
+## Catalogue
+
+The **validation gate** describes the evidence required for acceptance. [Current evidence](README.md#current-evidence) is reported separately.
+
+| Model family | Model | Specification | Theoretical view | Solver | Validation gate |
+| --- | --- | --- | --- | --- | --- |
+| [Ship performance models](ship-performance/README.md) | [Reduced](ship-performance/reduced/README.md) | [**0.1.0**](ship-performance/reduced/SPECIFICATION.md) | [PDF](ship-performance/reduced/theoretical-view-reduced.pdf) · [LaTeX](ship-performance/reduced/theoretical-view-reduced.tex) | Private | Walk-forward validation |
+|  | [Full](ship-performance/full/README.md) | [**Draft**](ship-performance/full/SPECIFICATION.md) | [PDF](ship-performance/full/theoretical-view-full.pdf) · [LaTeX](ship-performance/full/theoretical-view-full.tex) | Private | Walk-forward validation |
+| [Rolling model](rolling-model/README.md) | [Synchronous](rolling-model/synchronous/README.md) | [**Draft**](rolling-model/synchronous/SPECIFICATION.md) | [PDF](rolling-model/synchronous/theoretical-view-synchronous.pdf) · [LaTeX](rolling-model/synchronous/theoretical-view-synchronous.tex) | Private | Inertial measurements at sea |
+|  | [Parametric](rolling-model/parametric/README.md) | [**Draft**](rolling-model/parametric/SPECIFICATION.md) | [PDF](rolling-model/parametric/theoretical-view-parametric.pdf) · [LaTeX](rolling-model/parametric/theoretical-view-parametric.tex) | Private | Inertial measurements at sea |
+| [Ship dynamics model](ship-dynamics/README.md) | [MMG](ship-dynamics/mmg/README.md) | [**Draft**](ship-dynamics/mmg/SPECIFICATION.md) | [PDF](ship-dynamics/mmg/theoretical-view-mmg.pdf) · [LaTeX](ship-dynamics/mmg/theoretical-view-mmg.tex) | Private | Pilot assessment and high-frequency AIS |
+|  | [Integrated](ship-dynamics/integrated/README.md) | [**Draft**](ship-dynamics/integrated/SPECIFICATION.md) | [PDF](ship-dynamics/integrated/theoretical-view-integrated.pdf) · [LaTeX](ship-dynamics/integrated/theoretical-view-integrated.tex) | Planned | Pilot assessment and high-frequency AIS |
+| [Sailing ship dynamics models](sailing-ship-dynamics/README.md) | [Sail aerodynamics](sailing-ship-dynamics/sail-aerodynamics/README.md) | [**Draft**](sailing-ship-dynamics/sail-aerodynamics/SPECIFICATION.md) | [PDF](sailing-ship-dynamics/sail-aerodynamics/theoretical-view-sail-aerodynamics.pdf) · [LaTeX](sailing-ship-dynamics/sail-aerodynamics/theoretical-view-sail-aerodynamics.tex) | [slmar-sail 0.3.0-demo.1](sailing-ship-dynamics/sail-aerodynamics/solver/) | Skipper trim assessment and measured loads |
+|  | [Coupled motion](sailing-ship-dynamics/coupled/README.md) | [**Draft**](sailing-ship-dynamics/coupled/SPECIFICATION.md) | [PDF](sailing-ship-dynamics/coupled/theoretical-view-coupled.pdf) · [LaTeX](sailing-ship-dynamics/coupled/theoretical-view-coupled.tex) | Private | Skipper manoeuvres and measured motion |
+
+Only the Rust sail solver is included. It calculates pressures, forces and moments. The coupled model also needs hull forces, righting moments and a motion solver to predict speed, heel and leeway.
+
+## From prediction to feedback
+
+![Model and operating conditions feed a solver. Predictions are displayed and compared with measured ship data. Only an approved revision returns to the model.](performance-loop.svg)
+
+The **model** relates speed to power demand. The **solver** finds the speed the ship can sustain in the specified weather. The **rendering engine** displays the result.
+
+Compare the underlying prediction with the observation for the same interval. Check timing, units, loading and weather before revising the model. WindMar changes require walk-forward validation.
+
+## Validation gates
+
+Before a run, record the model and solver versions, operating conditions, withheld cases, scoring criteria and tolerances. Report failures as well as successes.
+
+### Ship performance models
+
+Freeze the model using only information available before each departure. Score the next unseen passage for fuel and duration, then advance the window. Apply this to both reduced and full models. A hindsight replay can explain an error but cannot establish forecast accuracy.
+
+### Rolling model
+
+Compare predictions with synchronised inertial sensor measurements during a passage. Record loading, speed, heading and sea state. For synchronous roll, compare period and amplitude. For parametric roll, assess onset, growth and decay, including false alarms.
+
+### Ship dynamics model
+
+Have pilots assess handling in repeatable manoeuvres. Compare track, speed and turn timing against independent high-frequency AIS observations. Record sampling intervals and gaps. Where AIS cannot resolve the response, use time-aligned onboard measurements or leave that test open.
+
+### Sailing ship dynamics models
+
+Have skippers repeat defined trim changes and manoeuvres. Record wind and control inputs, then compare speed, heel and leeway through each manoeuvre. Assess the sail pressure calculation separately against measured pressures or loads.
+
+## Current evidence
+
+**Reduced performance** · [Synthetic verification](ship-performance/reduced/validation/0.1.0/REPORT.md). The public material covers a fixed set of fictional coefficients. Passage results are withheld.
+
+**Full performance** · [Published walk-forward case study](https://www.linkedin.com/pulse/maritime-weather-routing-does-counterfactual-voyage-really-laignel-zzizf/). Forecasts frozen at each update were checked against later logs for fuel and distance made good. The [evidence](ship-performance/full/README.md#evidence-and-limits) covers mainly short lead times. The departure forecast gate remains open.
+
+**Rolling and ship dynamics** · No passing assessment is documented here. The integrated dynamics model remains a proposal.
+
+**Sailing** · [Numerical checks](sailing-ship-dynamics/sail-aerodynamics/solver/VALIDATION.md) cover the Rust solver. Measured rig loads and skipper assessments of coupled motion remain outstanding.
+
+## Verification
+
+These checks test the calculations. Physical validation requires independent observations.
+
+<details>
+<summary>Run the Rust solver and its offline checks</summary>
+
+Use Linux with Rust and Cargo 1.89 or later, Python 3.10 or later and a C11 compiler.
+
+```sh
+cd sailing-ship-dynamics/sail-aerodynamics/solver
+cargo run --offline --locked --release --example loads
+python3 verify.py
+```
+
+[Source](sailing-ship-dynamics/sail-aerodynamics/solver/src/) · [Examples](sailing-ship-dynamics/sail-aerodynamics/solver/examples/) · [Test protocol](sailing-ship-dynamics/sail-aerodynamics/solver/VALIDATION.md) · [Credits](sailing-ship-dynamics/sail-aerodynamics/solver/SOURCES.md)
+
+</details>
+
+<details>
+<summary>Compare the ten reduced performance cases</summary>
+
+Run from the repository root with Python 3.10 or later.
+
+```sh
+python3 ship-performance/reduced/template/verify.py
+```
+
+The `current` row in [inputs.csv](ship-performance/reduced/template/inputs.csv) specifies 10 kn through water and 8 kn over ground over 20 NM. Its row in [expected.csv](ship-performance/reduced/template/expected.csv) gives 3,000 kW for 2.5 hours and 1.350 t of fuel.
+
+[All ten cases side by side](ship-performance/reduced/template/README.md) · [Operational domain](ship-performance/reduced/SPECIFICATION.md#operational-domain) · [Study procedure](ship-performance/reduced/validation/PROCEDURE.md)
+
+</details>
+
+<details>
+<summary>Read the references and build the theoretical views</summary>
+
+Numbered citations follow the Lab’s 74-reference NAVMAR review, *Naval hydrodynamics for the ship and yacht simulators* (13 December 2026). Letters identify additional sources. Each bibliography indicates whether the reviewer consulted the text, abstract or bibliographic record.
+
+With TeX Live, run `latexmk -pdf theoretical-view.tex` in the repository root. Each model’s LaTeX file also builds independently.
+
+</details>
+
+---
+
+[How to contribute](CONTRIBUTING.md) · [Access and reuse](LICENSES.md)

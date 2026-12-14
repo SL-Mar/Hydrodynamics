@@ -1,0 +1,118 @@
+% Theoretical view | SL-Mar Hydrodynamics
+% Self-contained. Compile twice with pdflatex, or use latexmk -pdf.
+% No shell escape, external figures or private datasets are required.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[semibold]{sourcesanspro}
+\usepackage{amsmath,newtxmath}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,left=22mm,right=22mm,top=24mm,bottom=24mm,headheight=24pt,headsep=13pt,footskip=32pt]{geometry}
+\usepackage{fancyhdr,xcolor}
+\usepackage{hyperref,bookmark}
+\definecolor{navy}{HTML}{123650}
+\definecolor{blue}{HTML}{265C7C}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{ink}{HTML}{1E3544}
+\definecolor{muted}{HTML}{506678}
+\definecolor{gold}{HTML}{95520D}
+\definecolor{pale}{HTML}{EAF4F2}
+\definecolor{rulegray}{HTML}{B5C9D0}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=blue,pdftitle={Theoretical view | Sail aerodynamics},
+ pdfsubject={Sailing ship dynamics models},
+ pdfauthor={SL-Mar Hydrodynamics},pdfdisplaydoctitle=true,bookmarksopen=true}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\sffamily\bfseries\color{navy}SL-MAR\quad{\color{sea}HYDRODYNAMICS}}
+\rhead{\sffamily\color{navy}Theoretical view\quad{\color{muted}\small Research edition}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\lfoot{\small\sffamily\color{muted}\hyperlink{sails}{Equations}\quad / \quad \hyperlink{refs-sailing-ship-dynamics}{State of the art}}
+\rfoot{\small\sffamily\color{muted}14 Dec 2026\quad{\color{navy}\bfseries\thepage\ / 2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\linespread{1.055}
+\newcommand{\sheet}[5]{%
+ \ifnum\value{page}>0\relax\clearpage\fi
+ \hypertarget{#1}{}\bookmark[dest=#1,level=0]{#2 / #3}%
+ {\sffamily\bfseries\color{sea}\MakeUppercase{#2}\hfill{\color{gold}\small #4}\par}
+ \vspace{3pt}{\sffamily\bfseries\fontsize{25}{28}\selectfont\color{navy}#3\par}
+ \vspace{2pt}{\large\color{blue}#5\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{navy}#1\par}\nopagebreak}
+\newcommand{\limit}[1]{\par\smallskip\textsf{\textbf{\color{gold}Limits.}}\enspace #1\par}
+\newcommand{\checkcase}[2]{%
+ \par\vfill\begingroup\setlength{\fboxsep}{10pt}%
+ \noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+ \textsf{\bfseries\color{sea}#1}\quad #2}}\par\endgroup}
+\newcommand{\trace}[1]{\par\smallskip{\sffamily\small\color{muted}#1\par}}
+\newcommand{\vct}[1]{\boldsymbol{#1}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\newcommand{\GM}{\mathrm{GM}}
+\newcommand{\GZ}{\mathrm{GZ}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\citekey}[1]{\hyperlink{ref-#1}{\textsf{\small [#1]}}}
+\newcommand{\source}[6]{%
+ \par\addvspace{\entrygap}\hypertarget{ref-#1}{}%
+ {\sffamily\bfseries\color{navy}[#1]\enspace #3}\hfill{\small\sffamily\color{gold}#2}\par
+ \href{#6}{\textit{#4}}\quad #5\par}
+\newcommand{\entrygap}{12pt}
+\begin{document}
+\color{ink}
+
+\sheet{sails}{Sailing ship dynamics models}{Sail pressure and loads}{Rust solver 0.2.0-demo.1}
+{How does a change in one sheet alter the loading of both sails?}
+
+\topic{Apparent flow and geometry\enspace \citekey{52}}
+At the rig origin, subtract boat velocity over ground from true air velocity in the same Earth frame. Rotate this apparent air velocity into rig axes. At a moving panel, allow for the local velocity from roll and yaw. A wind bearing points to the source, whereas the velocity vector points downwind.
+
+The solver uses the actual boom and clew angles and the exposed sail fractions. Each deployed sail has eight rows by six chordwise panels. The surfaces have prescribed camber. A vortex ring has a bound segment at quarter chord and a collocation point at three-quarter chord.
+
+\topic{Solve for circulation\enspace \citekey{VL}}
+At collocation point $i$, the incident air velocity $\vct{U}_i$ plus the induced velocity must have zero normal component. Let $\vct{a}_{ij}$ be the velocity per unit circulation produced by ring $j$ at that point and $\vct{n}_i$ the panel normal. Then
+\[
+ \sum_j (\vct{n}_i\cdot\vct{a}_{ij})\,\Gamma_j
+       =-\vct{n}_i\cdot\vct{U}_i .
+\]
+Circulation $\Gamma_j$ has units m$^2$/s. Off-diagonal influence terms connect the two sails. The code solves both the isolated and coupled cases and reduces interaction as the other sail loses attached flow.
+
+\topic{From pressure difference to force\enspace \citekey{60}\,\citekey{74}}
+For area $A_i$, directed bound segment $\vct{l}_i$ and panel-centre velocity $\vct{u}_i$ of the incident flow, the raw normal pressure in Pa is
+\[
+ \Delta p_i^{\,*}=\frac{\rho_a\Delta\Gamma_i}{A_i}
+          (\vct{u}_i\times\vct{l}_i)\cdot\vct{n}_i .
+\]
+Here $\Delta\Gamma_i$ is the chordwise circulation difference, with zero preceding circulation at the luff. The solver limits the attached term to $\pm4q_i$, where $q_i=\rho_a|\vct{u}_i|^2/2$, and blends it with an empirical normal-flow term at large incidence. With final pressure signed along the chosen normal,
+\[
+ \vct{F}_i=\Delta p_i A_i\vct{n}_i,\qquad
+ \vct{F}=\sum_i\vct{F}_i,\qquad
+ \vct{M}_O=\sum_i(\vct{x}_i-\vct{x}_O)\times\vct{F}_i .
+\]
+Use one right-handed frame for cross products. Convert the displayed tack-relative pressure sign back to the panel-normal convention before integrating.
+
+\limit{Fixed wake geometry and empirical separation limit predictions near luffing and stall. The calculation does not resolve cloth motion or time-dependent wake evolution.}
+
+\checkcase{Numerical evidence}{On six rig states the horizontal force vector changed by 3.20\% to 6.99\% between 96 and 384 panels. Mesh sensitivity gives no bound on error against measured sail loads.}
+\trace{Rust pressure kernel 0.2.0-demo.1. The numerical comparison uses two different mesh resolutions.}
+
+\sheet{refs-sailing-ship-dynamics}{Sail aerodynamics}{State of the art}{Selected references}
+{Which results inform the equations, and which give an independent comparison?}
+\begingroup\small\setlength{\parskip}{1pt}
+Numbers follow the SL-Mar Lab NAVMAR review, \emph{Naval hydrodynamics for the ship and yacht simulators} (13 December 2026). Letters mark additional sources. The label records the material consulted in the review or supplement. Select a short title to open its source.\par
+\vspace{4pt}
+\normalsize
+\source{VL}{Text consulted}{Wieczorek and Gruszczyński, pySailingVLM}{Vortex-lattice theory}{Reference for the influence matrix and no-penetration condition. The pressure cap, wake geometry and separation blend are specific to the Rust solver.}{https://orgsailingvlm.github.io/vlmbook/chapters/description/theory.html}
+\source{52}{Record only}{Masuyama et al. (2009)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1007/s00773-009-0056-3}}{Sail shapes and upwind performance}{A potential comparison where measured sail geometry and inflow are available. Match the rig and trim before comparing loads.}{https://doi.org/10.1007/s00773-009-0056-3}
+\source{60}{Abstract only}{Persson, Larsson and Finnsgård (2024)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2024.117311}}{Unsteady sail aerodynamics by indicial response}{A method for studying time lag in sail loads. The fixed wake here omits that history.}{https://doi.org/10.1016/j.oceaneng.2024.117311}
+\source{74}{Abstract only}{Horel (2022)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.5957/jst/2022.7.3.52}}{Benchmarks and databases for sailing vessels}{A starting point for selecting independent experiments. Confirm which channels were measured before judging a force or motion prediction.}{https://doi.org/10.5957/jst/2022.7.3.52}
+\endgroup
+\topic{Evidence for this model}
+The kernel has numerical checks and a swept-wing comparison. No measured pressure distribution on the operating rig is included. This calculation alone cannot predict yacht speed or heel.
+\checkcase{Next test}{With the main held fixed, how does a change in genoa trim affect the measured pressure field on both sails?}
+\end{document}

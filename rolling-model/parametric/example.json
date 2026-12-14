@@ -1,0 +1,33 @@
+{
+  "exchange_version": "0.1",
+  "model": "parametric",
+  "revision": 1,
+  "basis": "synthetic",
+  "domain": "principal-parametric-roll",
+  "parameters": {
+    "natural_period_s": 12,
+    "damping_ratio": 0.05,
+    "mean_gm_m": 2,
+    "gm_half_range_m": 0.4,
+    "righting_arms": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0.1,
+        0.16,
+        0.24
+      ],
+      [
+        0.2,
+        0.3,
+        0.45
+      ]
+    ]
+  },
+  "case": {
+    "encounter_period_s": 6
+  }
+}

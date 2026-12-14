@@ -1,0 +1,120 @@
+% Theoretical view | SL-Mar Hydrodynamics
+% Self-contained. Compile twice with pdflatex, or use latexmk -pdf.
+% No shell escape, external figures or private datasets are required.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[semibold]{sourcesanspro}
+\usepackage{amsmath,newtxmath}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,left=22mm,right=22mm,top=24mm,bottom=24mm,headheight=24pt,headsep=13pt,footskip=32pt]{geometry}
+\usepackage{fancyhdr,xcolor}
+\usepackage{hyperref,bookmark}
+\definecolor{navy}{HTML}{123650}
+\definecolor{blue}{HTML}{265C7C}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{ink}{HTML}{1E3544}
+\definecolor{muted}{HTML}{506678}
+\definecolor{gold}{HTML}{95520D}
+\definecolor{pale}{HTML}{EAF4F2}
+\definecolor{rulegray}{HTML}{B5C9D0}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=blue,pdftitle={Theoretical view | Parametric rolling},
+ pdfsubject={Rolling model},
+ pdfauthor={SL-Mar Hydrodynamics},pdfdisplaydoctitle=true,bookmarksopen=true}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\sffamily\bfseries\color{navy}SL-MAR\quad{\color{sea}HYDRODYNAMICS}}
+\rhead{\sffamily\color{navy}Theoretical view\quad{\color{muted}\small Research edition}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\lfoot{\small\sffamily\color{muted}\hyperlink{param}{Equations}\quad / \quad \hyperlink{refs-rolling-model}{State of the art}}
+\rfoot{\small\sffamily\color{muted}14 Dec 2026\quad{\color{navy}\bfseries\thepage\ / 2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\linespread{1.055}
+\newcommand{\sheet}[5]{%
+ \ifnum\value{page}>0\relax\clearpage\fi
+ \hypertarget{#1}{}\bookmark[dest=#1,level=0]{#2 / #3}%
+ {\sffamily\bfseries\color{sea}\MakeUppercase{#2}\hfill{\color{gold}\small #4}\par}
+ \vspace{3pt}{\sffamily\bfseries\fontsize{25}{28}\selectfont\color{navy}#3\par}
+ \vspace{2pt}{\large\color{blue}#5\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{navy}#1\par}\nopagebreak}
+\newcommand{\limit}[1]{\par\smallskip\textsf{\textbf{\color{gold}Limits.}}\enspace #1\par}
+\newcommand{\checkcase}[2]{%
+ \par\vfill\begingroup\setlength{\fboxsep}{10pt}%
+ \noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+ \textsf{\bfseries\color{sea}#1}\quad #2}}\par\endgroup}
+\newcommand{\trace}[1]{\par\smallskip{\sffamily\small\color{muted}#1\par}}
+\newcommand{\vct}[1]{\boldsymbol{#1}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\newcommand{\GM}{\mathrm{GM}}
+\newcommand{\GZ}{\mathrm{GZ}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\citekey}[1]{\hyperlink{ref-#1}{\textsf{\small [#1]}}}
+\newcommand{\source}[6]{%
+ \par\addvspace{\entrygap}\hypertarget{ref-#1}{}%
+ {\sffamily\bfseries\color{navy}[#1]\enspace #3}\hfill{\small\sffamily\color{gold}#2}\par
+ \href{#6}{\textit{#4}}\quad #5\par}
+\newcommand{\entrygap}{12pt}
+\begin{document}
+\color{ink}
+
+\sheet{param}{Rolling model}{Parametric rolling}{Instability screening}
+{Can roll grow when the direct transverse wave moment is small?}
+
+\topic{A varying waterplane changes the restoring moment\enspace \citekey{IM}}
+As a crest passes along the hull, the immersed shape and transverse stability change. Write the mean metacentric height as $\overline{\GM}>0$ and the half-range of its variation as $\delta\GM=(\GM_{\max}-\GM_{\min})/2$. For a sinusoidal variation,
+\[
+ \GM(t)=\overline{\GM}\,[1+h\cos(\omega_e t)],\qquad
+ h=\frac{\delta\GM}{\overline{\GM}} .
+\]
+Let $\omega_e=2\pi/T_e$ denote encounter frequency, $\omega_n$ the natural angular frequency at mean stability and $\zeta$ the damping ratio. At fixed inertia and without direct forcing, roll $\phi$ in radians obeys
+\[
+ \ddot\phi+2\zeta\omega_n\dot\phi+
+ \omega_n^2[1+h\cos(\omega_e t)]\,\phi=0 .
+\]
+The wave modulates the coefficient multiplying heel. If the modulation has the right phase, it adds energy to an existing small roll on successive half cycles.
+
+\topic{Principal instability region\enspace \citekey{SA}\,\citekey{SG}}
+For weak damping and modulation near $\omega_e=2\omega_n$, the leading-order growth rate of the growing mode at exact tuning is
+\[
+ \sigma\simeq\omega_n(h/4-\zeta),\qquad
+ T_e\simeq T_n/2,\qquad h>4\zeta\ \text{for initial growth}.
+\]
+Here $T_n=2\pi/\omega_n$. Other instability regions are outside this approximation. This local criterion loses accuracy away from tuning. The period ratio alone cannot establish growth. Wave length, ship geometry and loading control the size of the stiffness variation.
+
+\topic{An estimate of finite amplitude\enspace \citekey{AB}}
+For the diagnostic's idealised phasing, compare the work supplied by the change in righting arm $\GZ$ with linear damping loss. After division by vessel weight, the balance is
+\[
+ \int_0^\Phi [\GZ_{\max}(\phi)-\GZ_{\min}(\phi)]\,\dd\phi
+        =4\zeta\,\overline{\GM}\,\Phi^2 .
+\]
+The arms are in metres and the angles in radians. A stable nonzero crossing requires excess input below it and excess loss above it. Without measured or calculated wave-dependent stability curves, the assumed curve shape dominates the estimate.
+
+\limit{The linear threshold and energy estimate are screening tools. A missing crossing within the available curves leaves the limiting angle undetermined.}
+
+\checkcase{Factor-of-two check}{If the arm difference is $2\delta\GM\,\phi$, integration gives $\delta\GM\,\Phi^2$. The onset boundary uses the half-range of GM.}
+\trace{WindMar roll diagnostic. The onset criterion applies at exact tuning and small amplitude.}
+
+\sheet{refs-rolling-model}{Parametric rolling}{State of the art}{Selected references}
+{Which results inform the equations, and which give an independent comparison?}
+\begingroup\small\setlength{\parskip}{1pt}
+Numbers follow the SL-Mar Lab NAVMAR review, \emph{Naval hydrodynamics for the ship and yacht simulators} (13 December 2026). Letters mark additional sources. The label records the material consulted in the review or supplement. Select a short title to open its source.\par
+\vspace{4pt}
+\normalsize
+\source{IM}{Text consulted}{IMO (2007), MSC.1/Circ.1228}{Adverse weather and sea conditions, sections 3.2 and 3.3}{Distinguishes direct excitation from changes in stability. The circular gives no calibration for the local roll amplitude estimate.}{https://shp-13383-s3.s3.eu-west-2.amazonaws.com/media/2116/8562/5214/MSC.1-CIRC.1228.pdf}
+\source{SG}{Text consulted}{IMO (2020), MSC.1/Circ.1627}{Second generation intact stability criteria}{The parametric roll vulnerability checks require ship and wave data beyond the local onset calculation.}{https://www.crclass.org/wp-content/uploads/2023/10/2-6-MSC.1-Circ.1627-Interim-Guidelines-On-The-Second-Generation-Intact-Stability-Criteria-Secretariat.pdf}
+\source{AB}{Text consulted}{ABS (2024), Appendix 3}{Parametric roll resonance in container carriers}{Reference for the restoring-energy argument. The assumed phase and righting-arm curves govern the local amplitude estimate.}{https://ww2.eagle.org/content/dam/eagle/rules-and-guides/current/design_and_analysis/133-guide-for-the-assessment-of-parametric-roll-resonance-in-the-design-of-container-carriers-2024/133-parametric-roll-guide-aug24.pdf}
+\source{SA}{Abstract only}{Sakai, Umeda and Maki (2019)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2019.04.061}}{Encounter frequency and parametric roll criteria}{Compare the exact-tuning estimate with cases on either side of resonance. The first-order threshold has a limited frequency range.}{https://doi.org/10.1016/j.oceaneng.2019.04.061}
+\endgroup
+\topic{Evidence for this model}
+Instability screening. A period match alone is insufficient. The finite-amplitude estimate depends on righting-arm curves evaluated in waves.
+\checkcase{Next test}{At the same loading, do measured growth and decay agree with predictions across a range of encounter periods?}
+\end{document}

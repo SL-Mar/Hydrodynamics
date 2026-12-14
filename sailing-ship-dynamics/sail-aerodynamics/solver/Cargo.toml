@@ -1,0 +1,13 @@
+[package]
+name = "slmar-sail"
+version = "0.3.0-demo.1"
+license = "Apache-2.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Experimental two-sail vortex-ring pressure and load kernel for a fictional demonstration rig"
+readme = "README.md"
+publish = false
+include = ["src/**", "examples/**", "tests/**", "include/**", "*.md", "Cargo.toml", "Cargo.lock", "validation/**", "verify.py", "NOTICE", "LICENSE"]
+
+[lib]
+crate-type = ["rlib", "cdylib"]

@@ -1,0 +1,11 @@
+case,stw_kn,sog_kn,distance_nm,draught_m,wind_mps,wind_from_deg,hs_m,wave_from_deg,swell_m,swell_from_deg
+calm,10,10,20,8,0,0,0,0,0,0
+current,10,8,20,8,0,0,0,0,0,0
+headwind,10,10,20,8,10,0,0,0,0,0
+tailwind,10,10,20,8,5,180,0,0,0,0
+light,10,10,20,6,10,0,0,0,0,0
+headsea,10,10,20,8,0,0,2,0,0,0
+split,10,10,20,8,0,0,5,90,3,0
+following,10,10,20,8,0,0,4,180,0,0
+ceiling,13,13,26,8,0,0,0,0,0,0
+floor,4,4,8,8,0,0,0,0,0,0

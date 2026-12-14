@@ -1,0 +1,121 @@
+% Theoretical view | SL-Mar Hydrodynamics
+% Self-contained. Compile twice with pdflatex, or use latexmk -pdf.
+% No shell escape, external figures or private datasets are required.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[semibold]{sourcesanspro}
+\usepackage{amsmath,newtxmath}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,left=22mm,right=22mm,top=24mm,bottom=24mm,headheight=24pt,headsep=13pt,footskip=32pt]{geometry}
+\usepackage{fancyhdr,xcolor}
+\usepackage{hyperref,bookmark}
+\definecolor{navy}{HTML}{123650}
+\definecolor{blue}{HTML}{265C7C}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{ink}{HTML}{1E3544}
+\definecolor{muted}{HTML}{506678}
+\definecolor{gold}{HTML}{95520D}
+\definecolor{pale}{HTML}{EAF4F2}
+\definecolor{rulegray}{HTML}{B5C9D0}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=blue,pdftitle={Theoretical view | Synchronous rolling},
+ pdfsubject={Rolling model},
+ pdfauthor={SL-Mar Hydrodynamics},pdfdisplaydoctitle=true,bookmarksopen=true}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\sffamily\bfseries\color{navy}SL-MAR\quad{\color{sea}HYDRODYNAMICS}}
+\rhead{\sffamily\color{navy}Theoretical view\quad{\color{muted}\small Research edition}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\lfoot{\small\sffamily\color{muted}\hyperlink{sync}{Equations}\quad / \quad \hyperlink{refs-rolling-model}{State of the art}}
+\rfoot{\small\sffamily\color{muted}14 Dec 2026\quad{\color{navy}\bfseries\thepage\ / 2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\linespread{1.055}
+\newcommand{\sheet}[5]{%
+ \ifnum\value{page}>0\relax\clearpage\fi
+ \hypertarget{#1}{}\bookmark[dest=#1,level=0]{#2 / #3}%
+ {\sffamily\bfseries\color{sea}\MakeUppercase{#2}\hfill{\color{gold}\small #4}\par}
+ \vspace{3pt}{\sffamily\bfseries\fontsize{25}{28}\selectfont\color{navy}#3\par}
+ \vspace{2pt}{\large\color{blue}#5\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{navy}#1\par}\nopagebreak}
+\newcommand{\limit}[1]{\par\smallskip\textsf{\textbf{\color{gold}Limits.}}\enspace #1\par}
+\newcommand{\checkcase}[2]{%
+ \par\vfill\begingroup\setlength{\fboxsep}{10pt}%
+ \noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+ \textsf{\bfseries\color{sea}#1}\quad #2}}\par\endgroup}
+\newcommand{\trace}[1]{\par\smallskip{\sffamily\small\color{muted}#1\par}}
+\newcommand{\vct}[1]{\boldsymbol{#1}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\newcommand{\GM}{\mathrm{GM}}
+\newcommand{\GZ}{\mathrm{GZ}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\citekey}[1]{\hyperlink{ref-#1}{\textsf{\small [#1]}}}
+\newcommand{\source}[6]{%
+ \par\addvspace{\entrygap}\hypertarget{ref-#1}{}%
+ {\sffamily\bfseries\color{navy}[#1]\enspace #3}\hfill{\small\sffamily\color{gold}#2}\par
+ \href{#6}{\textit{#4}}\quad #5\par}
+\newcommand{\entrygap}{12pt}
+\begin{document}
+\color{ink}
+
+\sheet{sync}{Rolling model}{Synchronous rolling}{Linear response estimate}
+{When does the wave moment drive roll close to its natural frequency?}
+
+\topic{The period experienced on board\enspace \citekey{IM}}
+Let $T_w$ be the wave period in seconds, $U$ ship speed through water in m/s and $\beta$ the direction waves come from relative to the bow. Assume long-crested deep-water waves, steady speed and negligible leeway. With $g$ gravitational acceleration,
+\[
+ \omega=\frac{2\pi}{T_w},\quad k=\frac{\omega^2}{g},\quad
+ \lambda=\frac{2\pi}{k},\quad
+ \omega_e=\left|\omega+kU\cos\beta\right|,\quad T_e=\frac{2\pi}{\omega_e}.
+\]
+Head seas shorten $T_e$. In beam seas $T_e=T_w$. In following seas, a ship moving at the wave phase speed has zero encounter frequency and no finite encounter period.
+
+\topic{Roll as a forced oscillator\enspace \citekey{RD}\,\citekey{40}}
+For small heel $\phi$ in radians, effective roll inertia $J$ including added inertia, linear damping $B$, vessel mass $m$ and positive transverse metacentric height $\GM$,
+\[
+ J\ddot\phi+B\dot\phi+mg\GM\,\phi=M_0\cos(\omega_e t),
+ \qquad
+ \omega_n=\sqrt{\frac{mg\GM}{J}},\qquad \zeta=\frac{B}{2J\omega_n}.
+\]
+Here $M_0$ is the wave moment amplitude in N\,m and $t$ is in seconds. Define $r=\omega_e/\omega_n$. The ratio of steady amplitude $\Phi$ to the static angle $\Phi_0=M_0/(mg\GM)$ is
+\[
+ \frac{\Phi}{\Phi_0}=\frac{1}{\sqrt{(1-r^2)^2+(2\zeta r)^2}}.
+\]
+At $r=1$ the amplification is $1/(2\zeta)$. Near synchronism both the excitation and damping matter. A period match alone gives no roll angle.
+
+\topic{How the screening estimate sets excitation\enspace \citekey{41}}
+For significant height $H_s$ and ship length between perpendiculars $L$, the diagnostic approximates the static angle by a limited transverse wave slope,
+\[
+ \Phi_0\simeq\min\left(\frac{\pi H_s}{\lambda}|\sin\beta|,\frac{\pi}{7}\right)
+              \min(1,\lambda/L)^{3/2}.
+\]
+The short-wave factor is empirical. In exactly longitudinal seas this direct term vanishes, but restoring stiffness may still vary and drive parametric roll.
+
+\limit{One representative wave and linear damping cannot resolve an irregular sea, nonlinear extremes or a vessel-specific operating limit. A display cap has no physical significance.}
+
+\checkcase{Frequency check}{With $\zeta=0.05$, exact synchronism multiplies the static angle by ten. The gain is dimensionless.}
+\trace{WindMar roll diagnostic. The wave-slope cap and short-wave factor are empirical.}
+
+\sheet{refs-rolling-model}{Synchronous rolling}{State of the art}{Selected references}
+{Which results inform the equations, and which give an independent comparison?}
+\begingroup\small\setlength{\parskip}{1pt}
+Numbers follow the SL-Mar Lab NAVMAR review, \emph{Naval hydrodynamics for the ship and yacht simulators} (13 December 2026). Letters mark additional sources. The label records the material consulted in the review or supplement. Select a short title to open its source.\par
+\vspace{4pt}
+\normalsize
+\source{IM}{Text consulted}{IMO (2007), MSC.1/Circ.1228}{Adverse weather and sea conditions, sections 3.2 and 3.3}{Distinguishes direct excitation from changes in stability. The circular gives no calibration for the local roll amplitude estimate.}{https://shp-13383-s3.s3.eu-west-2.amazonaws.com/media/2116/8562/5214/MSC.1-CIRC.1228.pdf}
+\source{RD}{Text consulted}{ITTC (2024), 7.5-02-07-04.5}{Estimation of roll damping}{Use decay or forced-roll data to estimate damping at the relevant amplitudes before choosing a constant damping ratio.}{https://www.ittc.info/media/11942/75-02-07-045.pdf}
+\source{40}{Record only}{Kawahara, Maekawa and Ikeda (2011)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1007/978-94-007-1482-3\_26}}{Simplified roll damping and its limits}{Check the vessel and loading against the scope of any empirical damping correlation.}{https://doi.org/10.1007/978-94-007-1482-3_26}
+\source{41}{Record only}{Yasukawa, Sakuno and Yoshimura (2019)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1007/s00773-019-00625-4}}{Roll coupling in manoeuvring}{A comparison for turns where the one-axis oscillator omits the feedback of heel on horizontal motion.}{https://doi.org/10.1007/s00773-019-00625-4}
+\endgroup
+\topic{Evidence for this model}
+Linear response estimate. The damping ratio and effective excitation require observations for the loading condition of interest.
+\checkcase{Next test}{Can independent roll-decay data and a directional wave record reproduce the measured peak and width of the response?}
+\end{document}

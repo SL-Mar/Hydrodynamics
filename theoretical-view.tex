@@ -1,0 +1,454 @@
+% Theoretical view | SL-Mar Hydrodynamics
+% Self-contained. Compile twice with pdflatex, or use latexmk -pdf.
+% No shell escape, external figures or private datasets are required.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[semibold]{sourcesanspro}
+\usepackage{amsmath,newtxmath}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,left=22mm,right=22mm,top=24mm,bottom=24mm,headheight=24pt,headsep=13pt,footskip=32pt]{geometry}
+\usepackage{fancyhdr,xcolor}
+\usepackage{hyperref,bookmark}
+\definecolor{navy}{HTML}{123650}
+\definecolor{blue}{HTML}{265C7C}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{ink}{HTML}{1E3544}
+\definecolor{muted}{HTML}{506678}
+\definecolor{gold}{HTML}{95520D}
+\definecolor{pale}{HTML}{EAF4F2}
+\definecolor{rulegray}{HTML}{B5C9D0}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=blue,pdftitle={Theoretical view},
+ pdfsubject={Physical models of ship performance, rolling, manoeuvring and sailing},
+ pdfauthor={SL-Mar Hydrodynamics},pdfdisplaydoctitle=true,bookmarksopen=true}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\sffamily\bfseries\color{navy}SL-MAR\quad{\color{sea}HYDRODYNAMICS}}
+\rhead{\sffamily\color{navy}Theoretical view\quad{\color{muted}\small Research edition}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\lfoot{\small\sffamily\color{muted}%
+ \hyperlink{power}{Performance}\enspace / \enspace
+ \hyperlink{sync}{Rolling}\enspace / \enspace
+ \hyperlink{mmg}{Ship dynamics}\enspace / \enspace
+ \hyperlink{sails}{Sailing}}
+\rfoot{\small\sffamily\color{muted}14 Dec 2026\quad{\color{navy}\bfseries\thepage\ / 13}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\linespread{1.055}
+\newcommand{\sheet}[5]{%
+ \ifnum\value{page}>0\relax\clearpage\fi
+ \hypertarget{#1}{}\bookmark[dest=#1,level=0]{#2 / #3}%
+ {\sffamily\bfseries\color{sea}\MakeUppercase{#2}\hfill{\color{gold}\small #4}\par}
+ \vspace{3pt}{\sffamily\bfseries\fontsize{25}{28}\selectfont\color{navy}#3\par}
+ \vspace{2pt}{\large\color{blue}#5\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{navy}#1\par}\nopagebreak}
+\newcommand{\limit}[1]{\par\smallskip\textsf{\textbf{\color{gold}Limits.}}\enspace #1\par}
+\newcommand{\checkcase}[2]{%
+ \par\vfill\begingroup\setlength{\fboxsep}{10pt}%
+ \noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+ \textsf{\bfseries\color{sea}#1}\quad #2}}\par\endgroup}
+\newcommand{\trace}[1]{\par\smallskip{\sffamily\small\color{muted}#1\par}}
+\newcommand{\vct}[1]{\boldsymbol{#1}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\newcommand{\GM}{\mathrm{GM}}
+\newcommand{\GZ}{\mathrm{GZ}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\citekey}[1]{\hyperlink{ref-#1}{\textsf{\small [#1]}}}
+\newcommand{\source}[6]{%
+ \par\addvspace{\entrygap}\hypertarget{ref-#1}{}%
+ {\sffamily\bfseries\color{navy}[#1]\enspace #3}\hfill{\small\sffamily\color{gold}#2}\par
+ \href{#6}{\textit{#4}}\quad #5\par}
+\newcommand{\entrygap}{6pt}
+\begin{document}
+\color{ink}
+
+\sheet{power}{Ship performance models}{Speed, power and fuel}{Shared equations}
+{What power does a ship need to hold a given speed through the water?}
+
+\topic{A steady operating point}
+Let $V$ be speed through water in knots, $v=0.514444\,V$ in m/s and $T$ mean draught in metres. In the fitted form, propulsion brake power demand in kW is
+\[
+ P_{\rm req}=P_0+P_{\rm air}+P_{\rm sea},\qquad P_0=a V^b T^c .
+\]
+The exponents $b,c$ are dimensionless. The units of $a$ depend on the speed and draught units. Use radians in trigonometric functions. $P_0$ includes the still-air contribution at the clean reference condition.
+
+\topic{Wind relative to the moving ship\enspace \citekey{43}}
+For true wind speed $U$ in m/s, frontal area $A$ in m$^2$, density $\rho_a$ in kg/m$^3$ and drag coefficient $C_D$, the longitudinal wind approximation gives
+\[
+ P_{\rm air}=\frac{\rho_a C_D A}{2000}
+ \left[(v+U\cos\alpha)^2-v^2\right]v .
+\]
+Directions are measured \emph{from} the bow. Head wind has $\alpha=0$. The subtraction makes the increment zero in still air. The factor 2000 combines the dynamic pressure factor and the conversion from W to kW.
+
+\topic{Wind sea and swell\enspace \citekey{28}\,\citekey{30}}
+Let $H$ and $S$ be total and swell significant heights in metres, $\beta$ the wave direction and $\gamma$ the swell direction relative to the bow. Set $h(x)=\max(\cos x,0)$ and $W^2=\max(H^2-S^2,0)$. For separate swell information,
+\[
+ P_{\rm sea}=V\left[W^2\left(c_1 h(\beta)+c_2\sin^2\beta\right)
+                    +c_3 S^2 h(\gamma)\right].
+\]
+The nonnegative $c_i$ use kW per knot per m$^2$. The beam term remains active in quartering seas. Missing swell data require a separate combined-sea convention.
+
+\topic{Two ways to use the same equations\enspace \citekey{31}}
+At specified $V$, evaluate demand directly. At available power $P_*$, solve $P_{\rm req}(V)-P_*=0$ over a feasible speed interval. Check that the root is bracketed. With power $P$ actually applied, specific fuel consumption $s$ in g/kWh and elapsed time $t$ in hours, fuel is $10^{-6}Pst$ tonnes. Use speed over ground for passage time.
+
+\limit{Steady ahead operation. The frontal wind term omits transverse loads and becomes unreliable in strong overtaking winds. Power clipping alone cannot establish attainable speed.}
+
+\checkcase{Unit check}{At 3,000 kW and 180 g/kWh, two hours consume 1.080 t. At the same power, a 20 NM leg at 8 kn over ground takes 2.5 h and consumes 1.350 t.}
+\trace{Shared power law. The wind and wave terms are SL-Mar approximations.}
+
+\sheet{reduced}{Ship performance models}{Reduced model}{Documented profile 0.1.0}
+{How much of the power curve can be identified from two operating points?}
+
+\topic{What the eleven values determine\enspace \citekey{HM}}
+Six hull values describe length between perpendiculars, beam, and draught and displacement in two loading conditions. Three machinery values give maximum continuous rating, rated shaft speed and specific fuel consumption. The remaining two observations set the power and wave levels.
+
+A Holtrop and Mennen resistance calculation supplies the shape. Regress $\log P_0$ on $\log V$ and $\log T$ using a consistent unit system, speeds near service speed and three draughts. Retain the slopes $b,c$. Let $P_{10}$ denote the calm-water power at the documented reference speed $V_0$ and draught $T_0$. Then
+\[
+ P_0(V,T)=P_{10}\left(\frac{V}{V_0}\right)^b
+                  \left(\frac{T}{T_0}\right)^c .
+\]
+
+\topic{The head-sea constraint\enspace \citekey{28}}
+Parameter 11 is the sustained speed $V_{11}$ at $P_{10}$ in a 4 m head sea. The reference uses an associated head wind of $\sqrt{4/0.0248}\unit{m/s}$. With the conventions on page 1, an interior solution satisfies
+\[
+ c_1=\frac{P_{10}-P_0(V_{11},T_0)-P_{\rm air}(V_{11})}
+           {4^2 V_{11}},\qquad c_2=R_{\rm beam}c_1,\qquad c_3=c_1 .
+\]
+Here heights are entered in metres. The theoretical ratio $R_{\rm beam}$ compares beam and head added power. A negative numerator conflicts with nonnegative wave resistance and merits an input check. The observed head-sea speed already includes voluntary or involuntary speed loss. A second slamming penalty would count that loss twice.
+
+\topic{What noon reports can change\enspace \citekey{31}}
+For each period, let $C,W,D$ be predicted calm, wave and wind fuel in tonnes, and $F$ observed propulsion fuel. Estimate multipliers $k,q$ near one by minimising
+\[
+ \sum_i\left(\frac{kC_i+qW_i+D_i-F_i}{\max(0.04F_i,0.05)}\right)^2
+ +\left(\frac{k-1}{0.30}\right)^2+\left(\frac{q-1}{0.60}\right)^2 .
+\]
+Hold $q=1$ if waves account for less than 10\% of predicted fuel. After fitting, clip $k$ to $[0.5,2]$ and $q$ to $[0,4]$. The specific consumption is constant. A bias in it can be absorbed into the fitted power level.
+
+\limit{Freeze every fitted quantity before the scored passage. Reconstructing orders or using later observations can bias the comparison.}
+\checkcase{Synthetic test}{With $a=0.375$, $b=3$ and $c=1$, a speed of 10 kn and draught of 8 m give 3,000 kW of calm demand. This checks the calculation only.}
+\trace{See the reduced model folder for the synthetic files and verification protocol.}
+
+\sheet{full}{Ship performance models}{Full model}{Method summary}
+{Which parts of measured power and fuel demand can be estimated separately?}
+
+\topic{A common equation with a different fit}
+The full model uses the power balance on page 1. Its nine fitted quantities are three calm-water coefficients $(a,b,c)$, three wave coefficients $(c_1,c_2,c_3)$ and three specific fuel consumption values $(s_1,s_2,s_3)$ at specified loads. Windage is determined separately. Fitting wind and waves together is difficult when stronger winds coincide with higher seas.
+
+\topic{From mechanical work to fuel\enspace \citekey{IT}}
+For torque $Q$ in N\,m and rotation rate $n$ in revolutions per second, shaft power is $P_{\rm shaft}=2\pi n Q/1000$ in kW. Before comparing it with brake power, establish the sensor position, transmission losses and any shaft-generator take-off.
+
+Let $\ell=P/P_{\rm MCR}$ be the fraction of maximum continuous rating at applied brake power $P$. Between successive load points $\ell_i$ and $\ell_{i+1}$, use
+\[
+ s(\ell)=s_i+\frac{\ell-\ell_i}{\ell_{i+1}-\ell_i}(s_{i+1}-s_i),
+ \qquad
+ F=\frac{1}{10^6}\sum_j P_j\,s(\ell_j)\,\Delta t_j .
+\]
+Hold the endpoint values outside the tabulated range and flag extrapolation. Here $s$ is in g/kWh, $\Delta t$ in hours and $F$ in tonnes. Averaging power before evaluating $s$ can bias the fuel integral.
+
+\topic{Identify the terms in stages\enspace \citekey{30}\,\citekey{31}}
+First estimate the consumption curve from paired fuel and power readings. Reconcile the integrated power signal with metered fuel before fitting hull resistance. Fit the calm-water curve in low wind and waves. In higher seas, form the residual
+\[
+ y_j=P_{{\rm obs},j}-P_{0,j}-P_{{\rm air},j}
+ \quad\text{and fit}\quad
+ y_j\simeq c_1 f_{1j}+c_2 f_{2j}+c_3 f_{3j},\quad c_i\geq 0 .
+\]
+The three features $f_i$ are the speed-weighted head sea, beam sea and head swell terms on page 1. Reconcile the final power level against whole fuel intervals. A lack of different headings or loading states makes individual effects hard to distinguish.
+
+\limit{The retrospective comparison refitted calm and wave terms using hourly fuel, holding the consumption curve fixed. It excluded the scored passage but could use later observations.}
+
+\checkcase{Walk-forward evidence}{The published case compares forecasts frozen at each update with later fuel and distance logs. It mainly tests short lead times. Whole-passage forecasts at departure require a separate test.}
+\trace{Ship modelling in WindMar, sections 5 to 7. \quad \href{https://www.linkedin.com/pulse/maritime-weather-routing-does-counterfactual-voyage-really-laignel-zzizf/}{Laignel (2026), walk-forward case study, Test 1.}}
+
+\sheet{sync}{Rolling model}{Synchronous rolling}{Linear response estimate}
+{When does the wave moment drive roll close to its natural frequency?}
+
+\topic{The period experienced on board\enspace \citekey{IM}}
+Let $T_w$ be the wave period in seconds, $U$ ship speed through water in m/s and $\beta$ the direction waves come from relative to the bow. Assume long-crested deep-water waves, steady speed and negligible leeway. With $g$ gravitational acceleration,
+\[
+ \omega=\frac{2\pi}{T_w},\quad k=\frac{\omega^2}{g},\quad
+ \lambda=\frac{2\pi}{k},\quad
+ \omega_e=\left|\omega+kU\cos\beta\right|,\quad T_e=\frac{2\pi}{\omega_e}.
+\]
+Head seas shorten $T_e$. In beam seas $T_e=T_w$. In following seas, a ship moving at the wave phase speed has zero encounter frequency and no finite encounter period.
+
+\topic{Roll as a forced oscillator\enspace \citekey{RD}\,\citekey{40}}
+For small heel $\phi$ in radians, effective roll inertia $J$ including added inertia, linear damping $B$, vessel mass $m$ and positive transverse metacentric height $\GM$,
+\[
+ J\ddot\phi+B\dot\phi+mg\GM\,\phi=M_0\cos(\omega_e t),
+ \qquad
+ \omega_n=\sqrt{\frac{mg\GM}{J}},\qquad \zeta=\frac{B}{2J\omega_n}.
+\]
+Here $M_0$ is the wave moment amplitude in N\,m and $t$ is in seconds. Define $r=\omega_e/\omega_n$. The ratio of steady amplitude $\Phi$ to the static angle $\Phi_0=M_0/(mg\GM)$ is
+\[
+ \frac{\Phi}{\Phi_0}=\frac{1}{\sqrt{(1-r^2)^2+(2\zeta r)^2}}.
+\]
+At $r=1$ the amplification is $1/(2\zeta)$. Near synchronism both the excitation and damping matter. A period match alone gives no roll angle.
+
+\topic{How the screening estimate sets excitation\enspace \citekey{41}}
+For significant height $H_s$ and ship length between perpendiculars $L$, the diagnostic approximates the static angle by a limited transverse wave slope,
+\[
+ \Phi_0\simeq\min\left(\frac{\pi H_s}{\lambda}|\sin\beta|,\frac{\pi}{7}\right)
+              \min(1,\lambda/L)^{3/2}.
+\]
+The short-wave factor is empirical. In exactly longitudinal seas this direct term vanishes, but restoring stiffness may still vary and drive parametric roll.
+
+\limit{One representative wave and linear damping cannot resolve an irregular sea, nonlinear extremes or a vessel-specific operating limit. A display cap has no physical significance.}
+
+\checkcase{Frequency check}{With $\zeta=0.05$, exact synchronism multiplies the static angle by ten. The gain is dimensionless.}
+\trace{WindMar roll diagnostic. The wave-slope cap and short-wave factor are empirical.}
+
+\sheet{param}{Rolling model}{Parametric rolling}{Instability screening}
+{Can roll grow when the direct transverse wave moment is small?}
+
+\topic{A varying waterplane changes the restoring moment\enspace \citekey{IM}}
+As a crest passes along the hull, the immersed shape and transverse stability change. Write the mean metacentric height as $\overline{\GM}>0$ and the half-range of its variation as $\delta\GM=(\GM_{\max}-\GM_{\min})/2$. For a sinusoidal variation,
+\[
+ \GM(t)=\overline{\GM}\,[1+h\cos(\omega_e t)],\qquad
+ h=\frac{\delta\GM}{\overline{\GM}} .
+\]
+Let $\omega_e=2\pi/T_e$ denote encounter frequency, $\omega_n$ the natural angular frequency at mean stability and $\zeta$ the damping ratio. At fixed inertia and without direct forcing, roll $\phi$ in radians obeys
+\[
+ \ddot\phi+2\zeta\omega_n\dot\phi+
+ \omega_n^2[1+h\cos(\omega_e t)]\,\phi=0 .
+\]
+The wave modulates the coefficient multiplying heel. If the modulation has the right phase, it adds energy to an existing small roll on successive half cycles.
+
+\topic{Principal instability region\enspace \citekey{SA}\,\citekey{SG}}
+For weak damping and modulation near $\omega_e=2\omega_n$, the leading-order growth rate of the growing mode at exact tuning is
+\[
+ \sigma\simeq\omega_n(h/4-\zeta),\qquad
+ T_e\simeq T_n/2,\qquad h>4\zeta\ \text{for initial growth}.
+\]
+Here $T_n=2\pi/\omega_n$. Other instability regions are outside this approximation. This local criterion loses accuracy away from tuning. The period ratio alone cannot establish growth. Wave length, ship geometry and loading control the size of the stiffness variation.
+
+\topic{An estimate of finite amplitude\enspace \citekey{AB}}
+For the diagnostic's idealised phasing, compare the work supplied by the change in righting arm $\GZ$ with linear damping loss. After division by vessel weight, the balance is
+\[
+ \int_0^\Phi [\GZ_{\max}(\phi)-\GZ_{\min}(\phi)]\,\dd\phi
+        =4\zeta\,\overline{\GM}\,\Phi^2 .
+\]
+The arms are in metres and the angles in radians. A stable nonzero crossing requires excess input below it and excess loss above it. Without measured or calculated wave-dependent stability curves, the assumed curve shape dominates the estimate.
+
+\limit{The linear threshold and energy estimate are screening tools. A missing crossing within the available curves leaves the limiting angle undetermined.}
+
+\checkcase{Factor-of-two check}{If the arm difference is $2\delta\GM\,\phi$, integration gives $\delta\GM\,\Phi^2$. The onset boundary uses the half-range of GM.}
+\trace{WindMar roll diagnostic. The onset criterion applies at exact tuning and small amplitude.}
+
+\sheet{mmg}{Ship dynamics model}{MMG manoeuvring}{Three degrees of freedom}
+{How do hull, propeller and rudder loads change the track of a ship?}
+
+\topic{Body axes and inertia\enspace \citekey{3}}
+Use a body frame with $x$ forward, $y$ to starboard and $z$ down. Surge $u$ and sway $v$ are velocities through water in m/s. Heading $\psi$ increases clockwise from north and $r=\dot\psi$ in rad/s. With constant, uniform current, the diagonal Bridge formulation reads
+\[
+ m_x\dot u=X+m_yvr,\qquad
+ m_y\dot v=Y-m_xur,\qquad J_z\dot r=N .
+\]
+Here $m_x,m_y$ are \emph{total effective masses} including added mass, and $J_z$ is the effective yaw inertia. $X,Y$ are forces in N and $N$ is yaw moment in N\,m. This convention places the yaw dynamics in the supplied moment. Other MMG formulations retain explicit centre-of-gravity offsets or inertia coupling.
+
+\topic{Add the loads about one origin\enspace \citekey{1}\,\citekey{7}}
+The Manoeuvring Modelling Group (MMG) approach separates hull, propeller, rudder and external contributions. Write $\vct{\tau}=(X,Y,N)^\mathsf{T}$ and
+\[
+ \vct{\tau}=\vct{\tau}_H+\vct{\tau}_P+\vct{\tau}_R+\vct{\tau}_{\rm ext}.
+\]
+An off-centre force contributes $xF_y-yF_x$. For low-speed drift the local lateral velocity at station $x$ is $v+xr$ in uniform water. A strip with immersed depth $d(x)$ has a resistive cross-flow term of the form
+\[
+ \dd Y=-\tfrac12\rho C_D d(x)(v+xr)|v+xr|\,\dd x,\qquad \dd N=x\,\dd Y .
+\]
+Here $\rho$ is water density and $C_D$ a local drag coefficient. The strip resists yaw even with no headway.
+
+\topic{Propeller, rudder and track\enspace \citekey{2}}
+For diameter $D$, signed shaft speed $n$ in rev/s and axial inflow $V_A$, the four-quadrant option uses a reference blade speed $w=0.7\pi nD$,
+\[
+ \beta_P=\operatorname{atan2}(V_A,w),\qquad
+ T_P=\tfrac{\rho\pi D^2}{8}(V_A^2+w^2)\,C_T(\beta_P,P/D).
+\]
+Here $C_T$ is a base thrust coefficient tabulated against advance angle and pitch ratio $P/D$. Blending and thrust deduction follow. At zero inflow and shaft speed, thrust is zero. For rudder area $A_R$, lift slope $f_R$, helm angle $\delta$ and local inflow components $(u_R,v_R)$ including the propeller race,
+\[
+ F_N=\tfrac12\rho A_R f_R \sqrt{u_R^2+v_R^2}
+                   (u_R\sin\delta-v_R\cos\delta).
+\]
+With uniform current $(c_E,c_N)$, east and north velocities over ground are
+\[
+ \dot E=u\sin\psi+v\cos\psi+c_E,\qquad
+ \dot N_{\rm pos}=u\cos\psi-v\sin\psi+c_N .
+\]
+
+\limit{The hull derivatives, wake and steering response are vessel dependent. Check any proxy propeller map against reversal trials.}
+
+\checkcase{Sign check}{At zero heading, an eastward current adds to eastward ground velocity. A starboard force applied forward of the origin gives positive yaw moment.}
+\trace{Bridge conventions. Independent identification and trials \citekey{70}.}
+
+\sheet{integrated}{Ship dynamics model}{Integrated model}{Proposed formulation}
+{How could a common motion calculation accept loads from different solvers?}
+
+\topic{Separate load prediction from motion\enspace \citekey{FO}\,\citekey{33}}
+The existing Rust solver calculates sail pressures and their resultant loads. The proposed development would retain that separation for the hull, propeller, rudder and external forces. MMG remains the working ship model. The following equations describe a candidate design for comparison.
+
+For a first planar formulation use $\vct{\nu}=(u,v,r)^\mathsf{T}$ for surge, sway and yaw rate relative to uniform water. Let $M$ be a constant symmetric positive definite mass matrix, $C$ the associated Coriolis and centripetal matrix, and $\vct{\tau}_i$ the load supplied by component $i$.
+\[
+ M\dot{\vct{\nu}}+C(\vct{\nu})\vct{\nu}
+       =\sum_i \vct{\tau}_i,\qquad
+ \vct{\tau}_i=
+ \begin{bmatrix}F_{x,i}\\F_{y,i}\\N_i+x_i F_{y,i}-y_i F_{x,i}\end{bmatrix}.
+\]
+Each component returns a force and a free yaw moment $N_i$ about its point $(x_i,y_i)$. A moment already reported about the common origin needs no further translation. Include drag only once, here in the component forces.
+
+\topic{Sample the water where the force acts\enspace \citekey{32}\,\citekey{26}}
+For a point at body position $\vct{x}_i$, let $\vct{V}_O$ be the origin velocity over ground, $\vct{\Omega}$ the angular velocity and $\vct{c}_i$ the local current. Express all vectors in one frame. The velocity of the point relative to water is
+\[
+ \vct{v}_{i/w}=\vct{V}_O+\vct{\Omega}\times\vct{x}_i-\vct{c}_i .
+\]
+A sheared current can give different inflows at the bow, stern and propeller. A floating object samples near-surface water. It cannot determine the load on the submerged hull by itself.
+
+\topic{A test independent of vessel fitting\enspace \citekey{FO}}
+In still water with a consistent skew-symmetric $C$, multiply the balance by $\vct{\nu}^\mathsf{T}$ to obtain the kinetic energy rate,
+\[
+ \frac{\dd}{\dd t}\left(\tfrac12\vct{\nu}^{\mathsf T} M\vct{\nu}\right)
+   =\sum_i \vct{\nu}^{\mathsf T}\vct{\tau}_i .
+\]
+A passive drag term must remove energy under these assumptions. A free body with no loads must conserve it as the integration step tends to zero.
+
+\limit{The first balance assumes still water or uniform steady current. With current gradients, local relative velocities alone do not account for fluid acceleration or added-mass terms.}
+
+\checkcase{Development test}{Check force translation, power balance and convergence under time-step refinement before comparing the candidate with independent manoeuvres. No validation result is claimed.}
+\trace{Proposed formulation. Identification and independent trials \citekey{70}.}
+
+\sheet{sails}{Sailing ship dynamics models}{Sail pressure and loads}{Rust solver 0.2.0-demo.1}
+{How does a change in one sheet alter the loading of both sails?}
+
+\topic{Apparent flow and geometry\enspace \citekey{52}}
+At the rig origin, subtract boat velocity over ground from true air velocity in the same Earth frame. Rotate this apparent air velocity into rig axes. At a moving panel, allow for the local velocity from roll and yaw. A wind bearing points to the source, whereas the velocity vector points downwind.
+
+The solver uses the actual boom and clew angles and the exposed sail fractions. Each deployed sail has eight rows by six chordwise panels. The surfaces have prescribed camber. A vortex ring has a bound segment at quarter chord and a collocation point at three-quarter chord.
+
+\topic{Solve for circulation\enspace \citekey{VL}}
+At collocation point $i$, the incident air velocity $\vct{U}_i$ plus the induced velocity must have zero normal component. Let $\vct{a}_{ij}$ be the velocity per unit circulation produced by ring $j$ at that point and $\vct{n}_i$ the panel normal. Then
+\[
+ \sum_j (\vct{n}_i\cdot\vct{a}_{ij})\,\Gamma_j
+       =-\vct{n}_i\cdot\vct{U}_i .
+\]
+Circulation $\Gamma_j$ has units m$^2$/s. Off-diagonal influence terms connect the two sails. The code solves both the isolated and coupled cases and reduces interaction as the other sail loses attached flow.
+
+\topic{From pressure difference to force\enspace \citekey{60}\,\citekey{74}}
+For area $A_i$, directed bound segment $\vct{l}_i$ and panel-centre velocity $\vct{u}_i$ of the incident flow, the raw normal pressure in Pa is
+\[
+ \Delta p_i^{\,*}=\frac{\rho_a\Delta\Gamma_i}{A_i}
+          (\vct{u}_i\times\vct{l}_i)\cdot\vct{n}_i .
+\]
+Here $\Delta\Gamma_i$ is the chordwise circulation difference, with zero preceding circulation at the luff. The solver limits the attached term to $\pm4q_i$, where $q_i=\rho_a|\vct{u}_i|^2/2$, and blends it with an empirical normal-flow term at large incidence. With final pressure signed along the chosen normal,
+\[
+ \vct{F}_i=\Delta p_i A_i\vct{n}_i,\qquad
+ \vct{F}=\sum_i\vct{F}_i,\qquad
+ \vct{M}_O=\sum_i(\vct{x}_i-\vct{x}_O)\times\vct{F}_i .
+\]
+Use one right-handed frame for cross products. Convert the displayed tack-relative pressure sign back to the panel-normal convention before integrating.
+
+\limit{Fixed wake geometry and empirical separation limit predictions near luffing and stall. The calculation does not resolve cloth motion or time-dependent wake evolution.}
+
+\checkcase{Numerical evidence}{On six rig states the horizontal force vector changed by 3.20\% to 6.99\% between 96 and 384 panels. Mesh sensitivity gives no bound on error against measured sail loads.}
+\trace{Rust pressure kernel 0.2.0-demo.1. The numerical comparison uses two different mesh resolutions.}
+
+\sheet{yacht}{Sailing ship dynamics models}{Speed, leeway and heel}{Coupled prototype}
+{How do aerodynamic and underwater forces determine the sailing state?}
+
+\topic{Close the force balance\enspace \citekey{47}\,\citekey{62}}
+Use forward and starboard axes, positive yaw to starboard and positive heel $\phi$ with the starboard rail down. Let $u,v$ be velocities through water and $r$ the yaw rate. The heading-aligned sail loads combine with hull, keel, rudder, windage and any auxiliary loads. For total forces $X,Y$ and yaw moment $N$ the prototype advances
+\[
+ \begin{aligned}
+ m_x\dot u &=X+m_yvr, & m_y\dot v &=Y-m_xur,\\
+ J_z\dot r &=N+(m_x-m_y)uv, & \dot\psi &=r .
+ \end{aligned}
+\]
+Here $m_x,m_y$ include added mass and $J_z$ is the effective yaw inertia. This prototype retains an inertial yaw term explicitly. Importing the yaw equation from the Bridge MMG model without reconciling its moment convention would change the dynamics.
+
+\topic{Underwater resistance and lift\enspace \citekey{53}\,\citekey{55}}
+A foil at longitudinal position $x$ sees lateral speed $v+xr$. The rudder also sees propeller wash. With water density $\rho$, foil area $S_f$, local speed $U_f$, aspect ratio $A_R$ and small incidence $\alpha$ in radians, the lift magnitude is approximately
+\[
+ |L_f|\simeq\tfrac12\rho U_f^2 S_f\,\frac{2\pi A_R}{A_R+2}|\alpha| .
+\]
+The foil law blends into a stalled response at larger angles. The hull combines skin friction, transverse strip drag and residual resistance tabulated against $Fr=|u|/\sqrt{g L_{\rm WL}}$, where $L_{\rm WL}$ is waterline length.
+
+\topic{Roll and the feedback to the sails\enspace \citekey{65}\,\citekey{74}}
+For sail heeling moment $K_a$, underwater side force $Y_w$ and effective roll inertia $J_\phi$, the prototype uses force lever $d$, vessel mass $m$, gravity $g$, righting length $h$ and positive damping coefficients $B_1,B_2$,
+\[
+ J_\phi\ddot\phi=K_a-dY_w-mgh\sin\phi-
+       (B_1+B_2|\dot\phi|)\dot\phi .
+\]
+As heel and boat velocity change, the next aerodynamic calculation sees a different inflow. Actual sail angles follow the controls at finite rates. In steady straight sailing the net acceleration and roll rate vanish. Leeway here is the signed direction of travel through water relative to the bow, $\operatorname{atan2}(v,u)$.
+
+\limit{The righting arm is an approximation. The model omits full pitch and heave coupling. Measured speed, leeway, heel and actual trim are needed to judge a sailing prediction.}
+
+\checkcase{Equilibrium check}{For zero yaw rate, straight steady motion requires $X=Y=0$ and $N+(m_x-m_y)uv=0$. Heel also requires $K_a-dY_w=mgh\sin\phi$. Maximising drive alone does not impose these conditions.}
+\trace{Bridge small-craft equations and rig balance.}
+
+\sheet{refs-ship-performance}{Ship performance models}{State of the art}{Selected references}
+{Which results inform the equations, and which give an independent comparison?}
+\begingroup\small\setlength{\parskip}{1pt}
+Numbers follow the SL-Mar Lab NAVMAR review, \emph{Naval hydrodynamics for the ship and yacht simulators} (13 December 2026). Letters mark additional sources. The label records the material consulted in the review or supplement. Select a short title to open its source.\par
+\vspace{4pt}
+\source{HM}{Record only}{Holtrop and Mennen (1982)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.3233/ISP-1982-2933501}}{An approximate power prediction method}{The resistance estimate supplies the curve shape. The eleven inputs, two service points and fitting weights belong to the SL-Mar reduction.}{https://doi.org/10.3233/ISP-1982-2933501}
+\source{28}{Record only}{Liu and Papanikolaou (2020)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2020.107357}}{Added resistance at arbitrary wave headings}{Compare the directional response with the three fitted sea terms. Their heading weights and swell split are local approximations.}{https://doi.org/10.1016/j.oceaneng.2020.107357}
+\source{30}{Abstract only}{Mittendorf et al. (2022)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2022.111040}}{Uncertainty in semi-empirical wave resistance}{Compare errors by sea state and heading. A passage mean can mask a directional bias.}{https://doi.org/10.1016/j.oceaneng.2022.111040}
+\source{31}{Abstract only}{Mittendorf et al. (2023)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2023.113892}}{Added resistance from fleet monitoring data}{A reference for comparing wave estimates with onboard observations. The SL-Mar passage scores come from a separate study.}{https://doi.org/10.1016/j.oceaneng.2023.113892}
+\source{43}{Record only}{Blendermann (1994)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/0167-6105(94)90067-1}}{Identification of wind loads on ships}{A broader wind-load model for comparison. The scalar axial approximation here omits lateral force and yaw.}{https://doi.org/10.1016/0167-6105(94)90067-1}
+\source{IT}{Text consulted}{ITTC (2024), 7.5-04-01-01.1, Rev. 08}{Speed and power trials}{Use the trial procedure to check power definitions, measurements and corrections. The retrospective passage fit follows a different protocol.}{https://www.ittc.info/media/11972/75-04-01-011.pdf}
+\endgroup
+\trace{The notes distinguish the SL-Mar equations from published comparison methods.}
+
+\sheet{refs-rolling-model}{Rolling model}{State of the art}{Selected references}
+{Which results inform the equations, and which give an independent comparison?}
+\begingroup\small\setlength{\parskip}{1pt}
+Numbers follow the SL-Mar Lab NAVMAR review, \emph{Naval hydrodynamics for the ship and yacht simulators} (13 December 2026). Letters mark additional sources. The label records the material consulted in the review or supplement. Select a short title to open its source.\par
+\vspace{4pt}
+\source{IM}{Text consulted}{IMO (2007), MSC.1/Circ.1228}{Adverse weather and sea conditions, sections 3.2 and 3.3}{Distinguishes direct excitation from changes in stability. The circular gives no calibration for the local roll amplitude estimate.}{https://shp-13383-s3.s3.eu-west-2.amazonaws.com/media/2116/8562/5214/MSC.1-CIRC.1228.pdf}
+\source{RD}{Text consulted}{ITTC (2024), 7.5-02-07-04.5}{Estimation of roll damping}{Use decay or forced-roll data to estimate damping at the relevant amplitudes before choosing a constant damping ratio.}{https://www.ittc.info/media/11942/75-02-07-045.pdf}
+\source{40}{Record only}{Kawahara, Maekawa and Ikeda (2011)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1007/978-94-007-1482-3\_26}}{Simplified roll damping and its limits}{Check the vessel and loading against the scope of any empirical damping correlation.}{https://doi.org/10.1007/978-94-007-1482-3_26}
+\source{41}{Record only}{Yasukawa, Sakuno and Yoshimura (2019)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1007/s00773-019-00625-4}}{Roll coupling in manoeuvring}{A comparison for turns where the one-axis oscillator omits the feedback of heel on horizontal motion.}{https://doi.org/10.1007/s00773-019-00625-4}
+\source{SG}{Text consulted}{IMO (2020), MSC.1/Circ.1627}{Second generation intact stability criteria}{The parametric roll vulnerability checks require ship and wave data beyond the local onset calculation.}{https://www.crclass.org/wp-content/uploads/2023/10/2-6-MSC.1-Circ.1627-Interim-Guidelines-On-The-Second-Generation-Intact-Stability-Criteria-Secretariat.pdf}
+\source{AB}{Text consulted}{ABS (2024), Appendix 3}{Parametric roll resonance in container carriers}{Reference for the restoring-energy argument. The assumed phase and righting-arm curves govern the local amplitude estimate.}{https://ww2.eagle.org/content/dam/eagle/rules-and-guides/current/design_and_analysis/133-guide-for-the-assessment-of-parametric-roll-resonance-in-the-design-of-container-carriers-2024/133-parametric-roll-guide-aug24.pdf}
+\source{SA}{Abstract only}{Sakai, Umeda and Maki (2019)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2019.04.061}}{Encounter frequency and parametric roll criteria}{Compare the exact-tuning estimate with cases on either side of resonance. The first-order threshold has a limited frequency range.}{https://doi.org/10.1016/j.oceaneng.2019.04.061}
+\endgroup
+\trace{The notes distinguish the SL-Mar equations from published comparison methods.}
+
+\sheet{refs-ship-dynamics}{Ship dynamics model}{State of the art}{Selected references}
+{Which results inform the equations, and which give an independent comparison?}
+\begingroup\small\setlength{\parskip}{1pt}
+Numbers follow the SL-Mar Lab NAVMAR review, \emph{Naval hydrodynamics for the ship and yacht simulators} (13 December 2026). Letters mark additional sources. The label records the material consulted in the review or supplement. Select a short title to open its source.\par
+\vspace{4pt}
+\source{3}{Text consulted}{Yasukawa and Yoshimura (2015)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1007/s00773-014-0293-y}}{MMG standard method for ship manoeuvring predictions}{Basis for separating hull, rudder and propeller loads. Compare reference points and added-mass terms before transferring coefficients to the diagonal equations.}{https://doi.org/10.1007/s00773-014-0293-y}
+\source{2}{Abstract only}{Yang and el Moctar (2025)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.apor.2025.104779}}{Four-quadrant forward and backward manoeuvres}{A comparison for reversal and sternway. The thrust map and blending rules in Bridge require their own checks.}{https://doi.org/10.1016/j.apor.2025.104779}
+\source{1}{Abstract only}{Tonelli and Quadvlieg (2026)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2026.127744}}{Unified damping model for ship hull manoeuvring}{Candidate alternative for the transition to large drift angles. The strip equation shown here describes a local cross-flow approximation.}{https://doi.org/10.1016/j.oceaneng.2026.127744}
+\source{7}{Record only}{Tonelli and Quadvlieg (2026)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2026.128880}}{Corrigendum to the unified damping model}{Read the correction together with [1] before using any published coefficients or equations.}{https://doi.org/10.1016/j.oceaneng.2026.128880}
+\source{70}{Text consulted}{Xu and Guedes Soares (2025)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1007/s11804-025-00681-w}}{System identification for surface ships}{Separate identification manoeuvres from the independent trials used to evaluate a fitted model.}{https://doi.org/10.1007/s11804-025-00681-w}
+\source{FO}{Text consulted}{Fossen, Marine Craft Model}{Matrix equations and energy properties}{The mass symmetry and skew-symmetry conditions give the power identity in still water.}{https://fossen.biz/html/marineCraftModel.html}
+\source{33}{Abstract only}{Fossen (2005)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1142/S0218127405013691}}{Unified state-space model of a ship in a seaway}{A framework for extending the planar balance to include wave response and memory.}{https://doi.org/10.1142/S0218127405013691}
+\source{32}{Text consulted}{Lee et al. (2021)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.3390/jmse9070700}}{Two-time-scale manoeuvring in waves}{A comparison for separating oscillatory loads from slower changes in track. The proposed balance still needs a wave force model.}{https://doi.org/10.3390/jmse9070700}
+\source{26}{Text consulted}{Shigunov et al. (2018)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2018.07.031}}{International benchmark on manoeuvrability in waves}{Candidate independent turning tests once wave loads are available. No benchmark result is claimed here.}{https://doi.org/10.1016/j.oceaneng.2018.07.031}
+\endgroup
+\trace{The notes distinguish the SL-Mar equations from published comparison methods.}
+
+\sheet{refs-sailing-ship-dynamics}{Sailing ship dynamics models}{State of the art}{Selected references}
+{Which results inform the equations, and which give an independent comparison?}
+\begingroup\small\setlength{\parskip}{1pt}
+Numbers follow the SL-Mar Lab NAVMAR review, \emph{Naval hydrodynamics for the ship and yacht simulators} (13 December 2026). Letters mark additional sources. The label records the material consulted in the review or supplement. Select a short title to open its source.\par
+\vspace{4pt}
+\source{VL}{Text consulted}{Wieczorek and Gruszczyński, pySailingVLM}{Vortex-lattice theory}{Reference for the influence matrix and no-penetration condition. The pressure cap, wake geometry and separation blend are specific to the Rust solver.}{https://orgsailingvlm.github.io/vlmbook/chapters/description/theory.html}
+\source{52}{Record only}{Masuyama et al. (2009)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1007/s00773-009-0056-3}}{Sail shapes and upwind performance}{A potential comparison where measured sail geometry and inflow are available. Match the rig and trim before comparing loads.}{https://doi.org/10.1007/s00773-009-0056-3}
+\source{60}{Abstract only}{Persson, Larsson and Finnsgård (2024)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2024.117311}}{Unsteady sail aerodynamics by indicial response}{A method for studying time lag in sail loads. The fixed wake here omits that history.}{https://doi.org/10.1016/j.oceaneng.2024.117311}
+\source{74}{Abstract only}{Horel (2022)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.5957/jst/2022.7.3.52}}{Benchmarks and databases for sailing vessels}{A starting point for selecting independent experiments. Confirm which channels were measured before judging a force or motion prediction.}{https://doi.org/10.5957/jst/2022.7.3.52}
+\source{47}{Abstract only}{Keuning, Vermeulen and de Ridder (2005)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.5957/csys-2005-012}}{Manoeuvring and tacking a sailing yacht}{Compare the transient speed loss and change of heading through a tack as well as steady equilibrium.}{https://doi.org/10.5957/csys-2005-012}
+\source{55}{Abstract only}{Keuning and Verwerft (2009)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.5957/csys-2009-002}}{Side force on keel and rudder}{A comparison for appendage loads. The finite-span lift slope here simplifies hull and foil interaction.}{https://doi.org/10.5957/csys-2009-002}
+\source{62}{Abstract only}{Angelou and Spyrou (2017)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.5957/jst.2017.06}}{Course stability and yacht manoeuvring}{Compare the yaw response to heel and changes of course. A steady speed check alone cannot constrain these effects.}{https://doi.org/10.5957/jst.2017.06}
+\source{65}{Record only}{Kerdraon et al. (2020)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2020.107668}}{Six-degree-of-freedom dynamic velocity prediction}{A higher-dimensional comparison for the motions omitted from the planar and heel equations.}{https://doi.org/10.1016/j.oceaneng.2020.107668}
+\source{53}{Abstract only}{Keuning and Sonnenberg (1999)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.5957/csys-1999-014}}{Delft systematic yacht hull series}{Reference for the upright resistance curve. Check Froude number indexing and hull proportions before extrapolating.}{https://doi.org/10.5957/csys-1999-014}
+\endgroup
+\trace{The notes distinguish the SL-Mar equations from published comparison methods.}
+\end{document}

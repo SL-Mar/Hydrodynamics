@@ -1,0 +1,291 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SL-Mar synthetic fitted exchange profile 1.0, WindMar 2.1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "2.1"
+    },
+    "model_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "parent_version": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "model_type": {
+      "const": "fitted"
+    },
+    "roll_model_type": {
+      "const": "physics-gm"
+    },
+    "vessel_specs": {
+      "type": "object",
+      "properties": {
+        "mcr_kw": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "draft_laden": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "draft_ballast": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "frontal_area_laden": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "frontal_area_ballast": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "mcr_kw",
+        "draft_laden",
+        "draft_ballast",
+        "frontal_area_laden",
+        "frontal_area_ballast"
+      ],
+      "additionalProperties": false
+    },
+    "calibration": {
+      "const": {}
+    },
+    "seakeeping": {
+      "const": {}
+    },
+    "hull_events": {
+      "const": []
+    },
+    "fouling": {
+      "const": {
+        "provenance": "not-assessed",
+        "curve": []
+      }
+    },
+    "provenance": {
+      "const": {
+        "created_at": "2000-01-01T00:00:00+00:00",
+        "source_type": "imported",
+        "vessel_name": "SYNTHETIC"
+      }
+    },
+    "propulsion": {
+      "type": "object",
+      "properties": {
+        "form": {
+          "const": "fitted"
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "mcr_kw": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "calm_water": {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "b": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "c": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "a",
+                "b",
+                "c"
+              ],
+              "additionalProperties": false
+            },
+            "wind": {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "windage"
+                },
+                "rho_air": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "cd": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "area_laden_m2": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "area_ballast_m2": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "draught_laden_threshold_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "method",
+                "rho_air",
+                "cd",
+                "area_laden_m2",
+                "area_ballast_m2",
+                "draught_laden_threshold_m"
+              ],
+              "additionalProperties": false
+            },
+            "waves": {
+              "type": "object",
+              "properties": {
+                "hs_basis": {
+                  "const": "windsea-derived"
+                },
+                "coef": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "required": [
+                "hs_basis",
+                "coef"
+              ],
+              "additionalProperties": false
+            },
+            "sfoc": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "piecewise_linear_load"
+                },
+                "load_gkwh": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        ]
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        ]
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "load_gkwh"
+              ],
+              "additionalProperties": false
+            },
+            "loading": {
+              "type": "object",
+              "properties": {
+                "draught_laden_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "draught_ballast_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "laden_threshold_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "draught_laden_m",
+                "draught_ballast_m",
+                "laden_threshold_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "mcr_kw",
+            "calm_water",
+            "wind",
+            "waves",
+            "sfoc",
+            "loading"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "form",
+        "params"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "parent_version",
+    "model_type",
+    "roll_model_type",
+    "vessel_specs",
+    "calibration",
+    "seakeeping",
+    "hull_events",
+    "fouling",
+    "provenance",
+    "propulsion"
+  ],
+  "additionalProperties": false
+}

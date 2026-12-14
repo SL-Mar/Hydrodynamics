@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="800" viewBox="0 0 1260 800" role="img" aria-labelledby="title description">
+  <title id="title">How ship predictions are checked</title>
+  <desc id="description">The solver combines model and operating conditions to predict ship response. The rendering engine displays predictions and measured results. Compare aligned values, investigate differences and test proposed changes on withheld passages. Only approved changes feed back to the model.</desc>
+  <defs>
+    <marker id="navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#183e5d" d="M0 0 10 5 0 10Z"/></marker>
+    <marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#067365" d="M0 0 10 5 0 10Z"/></marker>
+    <marker id="gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path fill="#94550d" d="M0 0 10 5 0 10Z"/></marker>
+    <style>
+      text {font-family: "DejaVu Sans",Arial,sans-serif; font-size:17px; fill:#304e63; text-anchor:middle}
+      .title {font-size:29px;font-weight:bold;fill:#12354f;text-anchor:start}
+      .eyebrow {font-weight:bold;font-size:14px;letter-spacing:2px;fill:#557282;text-anchor:start}
+      .label {font-weight:bold;font-size:20px;fill:#12354f}
+      .box {fill:#fff;stroke:#9bb2c2;stroke-width:1.6}
+      .measure {fill:#e2f5ef;stroke:#188274;stroke-width:1.6}
+      .review {fill:#fff3db;stroke:#bb7b26;stroke-width:1.6}
+      .inv {fill:#fff}
+      .link {fill:none;stroke-width:3;stroke-linejoin:round;stroke:#183e5d;marker-end:url(#navy)}
+      .observed {stroke:#067365;marker-end:url(#green)}
+      .update {stroke:#94550d;marker-end:url(#gold)}
+      .note {font-size:16px}
+    </style>
+  </defs>
+  <rect width="1260" height="800" rx="18" fill="#f3f7fa"/>
+  <text class="eyebrow" x="36" y="41">SL-MAR HYDRODYNAMICS</text>
+  <text class="title" x="35" y="84">How ship predictions are checked</text>
+  <rect x="712" y="26" width="512" height="76" rx="12" class="box"/>
+  <text class="label" x="968" y="56">Operating conditions</text>
+  <text x="968" y="84">Loading, power order, wind, waves and current</text>
+  <path class="link" d="M968 102 V119 Q968 131 956 131 H480 Q468 131 468 143 V174"/>
+  <path class="link" d="M282 243 H342"/>
+  <path class="link" d="M591 243 H651"/>
+  <path class="link" d="M900 243 H961"/>
+  <path class="link" d="M777 309 V394"/>
+  <path class="link observed" d="M591 463 H651"/>
+  <path class="link observed" d="M900 463 H1095 V314"/>
+  <path class="link update" d="M777 529 V602"/>
+  <path class="link update" d="M654 669 H595"/>
+  <path class="link update" d="M345 669 H158 V314"/>
+
+  <rect x="35" y="178" width="247" height="131" rx="12" fill="#123955"/>
+  <text class="label inv" x="158" y="216">Model</text>
+  <text class="inv" x="158" y="251">Physical equations</text>
+  <text class="inv" x="158" y="278">and ship parameters</text>
+
+  <rect x="345" y="178" width="246" height="131" rx="12" class="box"/>
+  <text class="label" x="468" y="216">Solver</text>
+  <text x="468" y="251">Find speed at</text>
+  <text x="468" y="278">the available power</text>
+
+  <rect x="654" y="178" width="246" height="131" rx="12" class="box"/>
+  <text class="label" x="777" y="216">Prediction</text>
+  <text x="777" y="251">Speed, fuel use</text>
+  <text x="777" y="278">and passage time</text>
+
+  <rect x="965" y="178" width="259" height="131" rx="12" fill="#123955"/>
+  <text class="label inv" x="1095" y="216">Rendering engine</text>
+  <text class="inv" x="1095" y="251">Display predictions</text>
+  <text class="inv" x="1095" y="278">alongside observations</text>
+
+  <rect x="345" y="398" width="246" height="131" rx="12" class="measure"/>
+  <text class="label" x="468" y="436">Observations</text>
+  <text x="468" y="471">Ship instruments</text>
+  <text x="468" y="498">and engine log</text>
+  <rect x="654" y="398" width="246" height="131" rx="12" class="measure"/>
+  <text class="label" x="777" y="436">Compare values</text>
+  <text x="777" y="471">Match time and units</text>
+  <text x="777" y="498">Measure the errors</text>
+  <text class="note" x="1064" y="494">Actual values and errors</text>
+
+  <rect x="654" y="606" width="246" height="126" rx="12" class="review"/>
+  <text class="label" x="777" y="644">Investigate</text>
+  <text x="777" y="677">Check input errors</text>
+  <text x="777" y="704">Propose a revision</text>
+
+  <rect x="345" y="606" width="246" height="126" rx="12" class="review"/>
+  <text class="label" x="468" y="644">Validate revision</text>
+  <text x="468" y="677">Fit on five passages</text>
+  <text x="468" y="704">Score the next passage</text>
+  <rect x="40" y="446" width="236" height="66" rx="12" fill="#f3f7fa"/>
+  <text x="158" y="471" style="fill:#884b07;font-weight:bold">Only after review</text>
+  <text x="158" y="496" style="fill:#884b07;font-weight:bold">and approval</text>
+
+  <path d="M965 598 H1224" stroke="#92aab9" stroke-width="1.5"/>
+  <text class="eyebrow" x="965" y="631">WINDMAR</text>
+  <text class="note" x="965" y="661" style="text-anchor:start">If the revision fails, keep</text>
+  <text class="note" x="965" y="686" style="text-anchor:start">the existing model and</text>
+  <text class="note" x="965" y="711" style="text-anchor:start">record the failure.</text>
+</svg>

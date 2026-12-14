@@ -1,0 +1,148 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sail aerodynamics contribution profile 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "exchange_version",
+    "model",
+    "revision",
+    "basis",
+    "domain",
+    "parameters",
+    "case"
+  ],
+  "properties": {
+    "exchange_version": {
+      "const": "0.1"
+    },
+    "model": {
+      "const": "sail-aerodynamics"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "basis": {
+      "enum": [
+        "synthetic",
+        "published",
+        "private"
+      ]
+    },
+    "domain": {
+      "const": "two-sail-fixed-wake"
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "main_span_m",
+        "main_root_chord_m",
+        "genoa_root_chord_m",
+        "forestay_run_m",
+        "forestay_rise_m",
+        "air_density_kg_m3",
+        "panels"
+      ],
+      "properties": {
+        "main_span_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Exposed span of the full main, m."
+        },
+        "main_root_chord_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Root chord of full main, m."
+        },
+        "genoa_root_chord_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Root chord of full genoa, m."
+        },
+        "forestay_run_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Horizontal distance between tack and head, m."
+        },
+        "forestay_rise_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Vertical distance between tack and head, m."
+        },
+        "air_density_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Air density, kg/m³."
+        },
+        "panels": {
+          "const": [
+            8,
+            6
+          ],
+          "description": "Rows along span, columns along chord for each sail."
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "main_fraction",
+        "genoa_fraction",
+        "boom_deg",
+        "clew_deg",
+        "forward_mps",
+        "starboard_mps",
+        "heel_rad",
+        "roll_rad_s",
+        "yaw_rad_s"
+      ],
+      "properties": {
+        "main_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Exposed main fraction, 0 to 1."
+        },
+        "genoa_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Exposed genoa fraction, 0 to 1."
+        },
+        "boom_deg": {
+          "type": "number",
+          "description": "Actual boom angle from aft, degrees, positive starboard."
+        },
+        "clew_deg": {
+          "type": "number",
+          "description": "Actual clew angle from aft, degrees, positive starboard."
+        },
+        "forward_mps": {
+          "type": "number",
+          "description": "Apparent air velocity toward the bow, m/s."
+        },
+        "starboard_mps": {
+          "type": "number",
+          "description": "Apparent air velocity toward starboard, m/s."
+        },
+        "heel_rad": {
+          "type": "number",
+          "minimum": -3.141592653589793,
+          "maximum": 3.141592653589793,
+          "description": "Heel in radians, positive starboard rail down."
+        },
+        "roll_rad_s": {
+          "type": "number",
+          "description": "Roll rate, rad/s."
+        },
+        "yaw_rad_s": {
+          "type": "number",
+          "description": "Yaw rate, rad/s."
+        }
+      }
+    }
+  }
+}

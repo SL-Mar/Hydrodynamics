@@ -1,0 +1,41 @@
+{
+  "exchange_version": "0.1",
+  "model": "integrated",
+  "revision": 1,
+  "basis": "synthetic",
+  "domain": "planar-inertia",
+  "parameters": {
+    "mass_matrix": [
+      [
+        5000,
+        0,
+        0
+      ],
+      [
+        0,
+        7000,
+        100
+      ],
+      [
+        0,
+        100,
+        15000
+      ]
+    ]
+  },
+  "case": {
+    "surge_mps": 2,
+    "sway_mps": 0,
+    "yaw_rate_rad_s": 0,
+    "step_s": 0.1,
+    "force_xy_n": [
+      0,
+      100
+    ],
+    "point_xy_m": [
+      10,
+      0
+    ],
+    "free_yaw_nm": 0
+  }
+}

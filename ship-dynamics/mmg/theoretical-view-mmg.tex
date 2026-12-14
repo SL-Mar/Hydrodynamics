@@ -1,0 +1,128 @@
+% Theoretical view | SL-Mar Hydrodynamics
+% Self-contained. Compile twice with pdflatex, or use latexmk -pdf.
+% No shell escape, external figures or private datasets are required.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[semibold]{sourcesanspro}
+\usepackage{amsmath,newtxmath}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,left=22mm,right=22mm,top=24mm,bottom=24mm,headheight=24pt,headsep=13pt,footskip=32pt]{geometry}
+\usepackage{fancyhdr,xcolor}
+\usepackage{hyperref,bookmark}
+\definecolor{navy}{HTML}{123650}
+\definecolor{blue}{HTML}{265C7C}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{ink}{HTML}{1E3544}
+\definecolor{muted}{HTML}{506678}
+\definecolor{gold}{HTML}{95520D}
+\definecolor{pale}{HTML}{EAF4F2}
+\definecolor{rulegray}{HTML}{B5C9D0}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=blue,pdftitle={Theoretical view | MMG manoeuvring},
+ pdfsubject={Ship dynamics model},
+ pdfauthor={SL-Mar Hydrodynamics},pdfdisplaydoctitle=true,bookmarksopen=true}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\sffamily\bfseries\color{navy}SL-MAR\quad{\color{sea}HYDRODYNAMICS}}
+\rhead{\sffamily\color{navy}Theoretical view\quad{\color{muted}\small Research edition}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\lfoot{\small\sffamily\color{muted}\hyperlink{mmg}{Equations}\quad / \quad \hyperlink{refs-ship-dynamics}{State of the art}}
+\rfoot{\small\sffamily\color{muted}14 Dec 2026\quad{\color{navy}\bfseries\thepage\ / 2}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\linespread{1.055}
+\newcommand{\sheet}[5]{%
+ \ifnum\value{page}>0\relax\clearpage\fi
+ \hypertarget{#1}{}\bookmark[dest=#1,level=0]{#2 / #3}%
+ {\sffamily\bfseries\color{sea}\MakeUppercase{#2}\hfill{\color{gold}\small #4}\par}
+ \vspace{3pt}{\sffamily\bfseries\fontsize{25}{28}\selectfont\color{navy}#3\par}
+ \vspace{2pt}{\large\color{blue}#5\par}\vspace{2pt}}
+\newcommand{\topic}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{navy}#1\par}\nopagebreak}
+\newcommand{\limit}[1]{\par\smallskip\textsf{\textbf{\color{gold}Limits.}}\enspace #1\par}
+\newcommand{\checkcase}[2]{%
+ \par\vfill\begingroup\setlength{\fboxsep}{10pt}%
+ \noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+ \textsf{\bfseries\color{sea}#1}\quad #2}}\par\endgroup}
+\newcommand{\trace}[1]{\par\smallskip{\sffamily\small\color{muted}#1\par}}
+\newcommand{\vct}[1]{\boldsymbol{#1}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\newcommand{\GM}{\mathrm{GM}}
+\newcommand{\GZ}{\mathrm{GZ}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\citekey}[1]{\hyperlink{ref-#1}{\textsf{\small [#1]}}}
+\newcommand{\source}[6]{%
+ \par\addvspace{\entrygap}\hypertarget{ref-#1}{}%
+ {\sffamily\bfseries\color{navy}[#1]\enspace #3}\hfill{\small\sffamily\color{gold}#2}\par
+ \href{#6}{\textit{#4}}\quad #5\par}
+\newcommand{\entrygap}{12pt}
+\begin{document}
+\color{ink}
+
+\sheet{mmg}{Ship dynamics model}{MMG manoeuvring}{Three degrees of freedom}
+{How do hull, propeller and rudder loads change the track of a ship?}
+
+\topic{Body axes and inertia\enspace \citekey{3}}
+Use a body frame with $x$ forward, $y$ to starboard and $z$ down. Surge $u$ and sway $v$ are velocities through water in m/s. Heading $\psi$ increases clockwise from north and $r=\dot\psi$ in rad/s. With constant, uniform current, the diagonal Bridge formulation reads
+\[
+ m_x\dot u=X+m_yvr,\qquad
+ m_y\dot v=Y-m_xur,\qquad J_z\dot r=N .
+\]
+Here $m_x,m_y$ are \emph{total effective masses} including added mass, and $J_z$ is the effective yaw inertia. $X,Y$ are forces in N and $N$ is yaw moment in N\,m. This convention places the yaw dynamics in the supplied moment. Other MMG formulations retain explicit centre-of-gravity offsets or inertia coupling.
+
+\topic{Add the loads about one origin\enspace \citekey{1}\,\citekey{7}}
+The Manoeuvring Modelling Group (MMG) approach separates hull, propeller, rudder and external contributions. Write $\vct{\tau}=(X,Y,N)^\mathsf{T}$ and
+\[
+ \vct{\tau}=\vct{\tau}_H+\vct{\tau}_P+\vct{\tau}_R+\vct{\tau}_{\rm ext}.
+\]
+An off-centre force contributes $xF_y-yF_x$. For low-speed drift the local lateral velocity at station $x$ is $v+xr$ in uniform water. A strip with immersed depth $d(x)$ has a resistive cross-flow term of the form
+\[
+ \dd Y=-\tfrac12\rho C_D d(x)(v+xr)|v+xr|\,\dd x,\qquad \dd N=x\,\dd Y .
+\]
+Here $\rho$ is water density and $C_D$ a local drag coefficient. The strip resists yaw even with no headway.
+
+\topic{Propeller, rudder and track\enspace \citekey{2}}
+For diameter $D$, signed shaft speed $n$ in rev/s and axial inflow $V_A$, the four-quadrant option uses a reference blade speed $w=0.7\pi nD$,
+\[
+ \beta_P=\operatorname{atan2}(V_A,w),\qquad
+ T_P=\tfrac{\rho\pi D^2}{8}(V_A^2+w^2)\,C_T(\beta_P,P/D).
+\]
+Here $C_T$ is a base thrust coefficient tabulated against advance angle and pitch ratio $P/D$. Blending and thrust deduction follow. At zero inflow and shaft speed, thrust is zero. For rudder area $A_R$, lift slope $f_R$, helm angle $\delta$ and local inflow components $(u_R,v_R)$ including the propeller race,
+\[
+ F_N=\tfrac12\rho A_R f_R \sqrt{u_R^2+v_R^2}
+                   (u_R\sin\delta-v_R\cos\delta).
+\]
+With uniform current $(c_E,c_N)$, east and north velocities over ground are
+\[
+ \dot E=u\sin\psi+v\cos\psi+c_E,\qquad
+ \dot N_{\rm pos}=u\cos\psi-v\sin\psi+c_N .
+\]
+
+\limit{The hull derivatives, wake and steering response are vessel dependent. Check any proxy propeller map against reversal trials.}
+
+\checkcase{Sign check}{At zero heading, an eastward current adds to eastward ground velocity. A starboard force applied forward of the origin gives positive yaw moment.}
+\trace{Bridge conventions. Independent identification and trials \citekey{70}.}
+
+\sheet{refs-ship-dynamics}{MMG manoeuvring}{State of the art}{Selected references}
+{Which results inform the equations, and which give an independent comparison?}
+\begingroup\small\setlength{\parskip}{1pt}
+Numbers follow the SL-Mar Lab NAVMAR review, \emph{Naval hydrodynamics for the ship and yacht simulators} (13 December 2026). Letters mark additional sources. The label records the material consulted in the review or supplement. Select a short title to open its source.\par
+\vspace{4pt}
+\normalsize
+\source{3}{Text consulted}{Yasukawa and Yoshimura (2015)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1007/s00773-014-0293-y}}{MMG standard method for ship manoeuvring predictions}{Basis for separating hull, rudder and propeller loads. Compare reference points and added-mass terms before transferring coefficients to the diagonal equations.}{https://doi.org/10.1007/s00773-014-0293-y}
+\source{2}{Abstract only}{Yang and el Moctar (2025)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.apor.2025.104779}}{Four-quadrant forward and backward manoeuvres}{A comparison for reversal and sternway. The thrust map and blending rules in Bridge require their own checks.}{https://doi.org/10.1016/j.apor.2025.104779}
+\source{1}{Abstract only}{Tonelli and Quadvlieg (2026)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2026.127744}}{Unified damping model for ship hull manoeuvring}{Candidate alternative for the transition to large drift angles. The strip equation shown here describes a local cross-flow approximation.}{https://doi.org/10.1016/j.oceaneng.2026.127744}
+\source{7}{Record only}{Tonelli and Quadvlieg (2026)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1016/j.oceaneng.2026.128880}}{Corrigendum to the unified damping model}{Read the correction together with [1] before using any published coefficients or equations.}{https://doi.org/10.1016/j.oceaneng.2026.128880}
+\source{70}{Text consulted}{Xu and Guedes Soares (2025)\quad{\normalfont\sffamily\footnotesize\color{muted}doi 10.1007/s11804-025-00681-w}}{System identification for surface ships}{Separate identification manoeuvres from the independent trials used to evaluate a fitted model.}{https://doi.org/10.1007/s11804-025-00681-w}
+\endgroup
+\topic{Evidence for this model}
+The implementation is private. Hull coefficients, steering response and propeller behaviour must be checked for each vessel. No complete vessel validation is included here.
+\checkcase{Next test}{Can one coefficient set reproduce turning, zigzag and reversal tests using the measured rudder and shaft histories?}
+\end{document}

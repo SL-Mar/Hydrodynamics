@@ -1,0 +1,201 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MMG manoeuvring contribution profile 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "exchange_version",
+    "model",
+    "revision",
+    "basis",
+    "domain",
+    "parameters",
+    "case"
+  ],
+  "properties": {
+    "exchange_version": {
+      "const": "0.1"
+    },
+    "model": {
+      "const": "mmg"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "basis": {
+      "enum": [
+        "synthetic",
+        "published",
+        "private"
+      ]
+    },
+    "domain": {
+      "const": "planar-mmg"
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "length_m",
+        "draught_m",
+        "density_kg_m3",
+        "effective_surge_kg",
+        "effective_sway_kg",
+        "yaw_inertia_kg_m2",
+        "hull_y_v_ns_m",
+        "hull_y_r_ns",
+        "hull_n_v_ns",
+        "hull_n_r_nms",
+        "propeller_diameter_m",
+        "rudder_area_m2"
+      ],
+      "properties": {
+        "origin": {
+          "const": "midships",
+          "description": "Body origin at midships on centreline. Use forward, starboard and down axes."
+        },
+        "length_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Length between perpendiculars, m."
+        },
+        "draught_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Draught, m."
+        },
+        "density_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Water density, kg/m³."
+        },
+        "effective_surge_kg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Mass including surge added mass, kg."
+        },
+        "effective_sway_kg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Mass including sway added mass, kg."
+        },
+        "yaw_inertia_kg_m2": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Effective yaw inertia, kg m²."
+        },
+        "hull_y_v_ns_m": {
+          "type": "number",
+          "description": "Derivative of sway force with respect to sway velocity, N s/m."
+        },
+        "hull_y_r_ns": {
+          "type": "number",
+          "description": "Derivative of sway force with respect to yaw rate, N s/rad."
+        },
+        "hull_n_v_ns": {
+          "type": "number",
+          "description": "Derivative of yaw moment with respect to sway velocity, N s."
+        },
+        "hull_n_r_nms": {
+          "type": "number",
+          "description": "Derivative of yaw moment with respect to yaw rate, N m s/rad."
+        },
+        "propeller_diameter_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Diameter, m."
+        },
+        "rudder_area_m2": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Rudder area, m²."
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surge_mps",
+        "sway_mps",
+        "yaw_rate_rad_s",
+        "step_s",
+        "heading_rad",
+        "rudder_rad",
+        "shaft_rps",
+        "current_en_mps",
+        "force_xy_n",
+        "point_xy_m",
+        "free_yaw_nm"
+      ],
+      "properties": {
+        "surge_mps": {
+          "type": "number",
+          "description": "Forward velocity through water, m/s."
+        },
+        "sway_mps": {
+          "type": "number",
+          "description": "Starboard velocity through water, m/s."
+        },
+        "yaw_rate_rad_s": {
+          "type": "number",
+          "description": "Positive to starboard, rad/s."
+        },
+        "step_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Integration interval, s."
+        },
+        "heading_rad": {
+          "type": "number",
+          "minimum": -3.141592653589793,
+          "maximum": 3.141592653589793,
+          "description": "Heading clockwise from north, rad, wrapped to ±π."
+        },
+        "rudder_rad": {
+          "type": "number",
+          "minimum": -3.141592653589793,
+          "maximum": 3.141592653589793,
+          "description": "Starboard command positive, rad."
+        },
+        "shaft_rps": {
+          "type": "number",
+          "description": "Signed shaft speed in rev/s, ahead positive."
+        },
+        "current_en_mps": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Uniform [east, north] current, m/s."
+        },
+        "force_xy_n": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Applied [forward, starboard] force in N."
+        },
+        "point_xy_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Application point [forward, starboard] relative to the origin, m."
+        },
+        "free_yaw_nm": {
+          "type": "number",
+          "description": "Free yaw moment about that point, N m."
+        }
+      }
+    }
+  }
+}

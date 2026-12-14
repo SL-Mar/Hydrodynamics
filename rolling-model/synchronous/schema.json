@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Synchronous rolling contribution profile 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "exchange_version",
+    "model",
+    "revision",
+    "basis",
+    "domain",
+    "parameters",
+    "case"
+  ],
+  "properties": {
+    "exchange_version": {
+      "const": "0.1"
+    },
+    "model": {
+      "const": "synchronous"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "basis": {
+      "enum": [
+        "synthetic",
+        "published",
+        "private"
+      ]
+    },
+    "domain": {
+      "const": "linear-direct-roll"
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "natural_period_s",
+        "damping_ratio",
+        "length_m",
+        "excitation"
+      ],
+      "properties": {
+        "natural_period_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Natural period at this loading, s."
+        },
+        "damping_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Fraction of critical damping, dimensionless."
+        },
+        "length_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Length between perpendiculars, m."
+        },
+        "excitation": {
+          "const": "limited-slope",
+          "description": "Use the transverse slope and short-wave factor defined in the theoretical view."
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wave_period_s",
+        "hs_m",
+        "from_bow_rad",
+        "stw_mps"
+      ],
+      "properties": {
+        "wave_period_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Wave period, s."
+        },
+        "hs_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Significant wave height, m."
+        },
+        "from_bow_rad": {
+          "type": "number",
+          "minimum": -3.141592653589793,
+          "maximum": 3.141592653589793,
+          "description": "Direction waves come from, radians clockwise from the bow. Zero is head seas."
+        },
+        "stw_mps": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Speed through water, m/s."
+        }
+      }
+    }
+  }
+}

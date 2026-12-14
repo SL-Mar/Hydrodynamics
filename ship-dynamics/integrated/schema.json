@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Integrated ship dynamics model contribution profile 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "exchange_version",
+    "model",
+    "revision",
+    "basis",
+    "domain",
+    "parameters",
+    "case"
+  ],
+  "properties": {
+    "exchange_version": {
+      "const": "0.1"
+    },
+    "model": {
+      "const": "integrated"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "basis": {
+      "enum": [
+        "synthetic",
+        "published",
+        "private"
+      ]
+    },
+    "domain": {
+      "const": "planar-inertia"
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mass_matrix"
+      ],
+      "properties": {
+        "mass_matrix": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Symmetric positive definite 3 × 3 matrix in surge, sway, yaw order. Translation block in kg, translation to rotation terms in kg m, yaw diagonal in kg m²."
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surge_mps",
+        "sway_mps",
+        "yaw_rate_rad_s",
+        "step_s",
+        "force_xy_n",
+        "point_xy_m",
+        "free_yaw_nm"
+      ],
+      "properties": {
+        "surge_mps": {
+          "type": "number",
+          "description": "Forward velocity through water, m/s."
+        },
+        "sway_mps": {
+          "type": "number",
+          "description": "Starboard velocity through water, m/s."
+        },
+        "yaw_rate_rad_s": {
+          "type": "number",
+          "description": "Positive to starboard, rad/s."
+        },
+        "step_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Integration interval, s."
+        },
+        "force_xy_n": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Applied [forward, starboard] force in N."
+        },
+        "point_xy_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Application point [forward, starboard] relative to the origin, m."
+        },
+        "free_yaw_nm": {
+          "type": "number",
+          "description": "Free yaw moment about that point, N m."
+        }
+      }
+    }
+  }
+}
