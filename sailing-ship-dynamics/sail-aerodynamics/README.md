@@ -6,6 +6,10 @@
 
 The Rust solver estimates the pressure difference on a mainsail and genoa, then integrates the panel loads into forces and moments.
 
+![Pressure differences from the Rust loads example, with the head of each sail at the top](../../figures/pressure.svg)
+
+The [loads example](solver/examples/loads.rs) returns 436 N forward and 1,798 N to port. [Reproduce the pressure map](../../figures/README.md#sail-pressure) or [see trim changes during a simulated turn](../../figures/README.md#rovinj).
+
 ## Rust solver
 
 [slmar-sail 0.3.0-demo.1](solver/) · [Source code](solver/src/) · [Run the examples](solver/examples/) · [Offline verification](solver/VALIDATION.md) · [Apache 2.0](solver/LICENSE)

@@ -8,6 +8,10 @@
 
 Estimate propulsion brake power and fuel at a specified speed through water, draught and weather. The model uses a common power law for laden and ballast operation.
 
+![Synthetic speed and power curve for the calm case at 8 m draught](../../figures/power.svg)
+
+At 13 kn the example requires 6,591 kW. The 6,000 kW limit leaves a 591 kW shortfall. [Reproduce the curve](../../figures/README.md#power-demand).
+
 | Question | Read or run |
 | --- | --- |
 | Where does the comparison apply? | [Operational domain](SPECIFICATION.md#operational-domain) |

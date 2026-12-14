@@ -6,6 +6,10 @@
 
 Direct wave excitation can produce a large response near the natural roll frequency. The excitation depends on wave heading and length as well as wave height.
 
+![Linear roll gain plotted against encounter period for two damping ratios](../../figures/roll.svg)
+
+At 12 s, doubling the damping ratio halves the amplification. To convert gain to a roll angle, multiply by the static angle for the applied moment. [Reproduce the comparison](../../figures/README.md#roll-amplification).
+
 ## Evidence and limits
 
 Linear response estimate. The damping ratio and effective excitation require observations for the loading condition of interest.

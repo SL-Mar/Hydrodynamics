@@ -6,6 +6,10 @@
 
 Hull, propeller, rudder and external loads determine surge, sway and yaw. The reference explains the inertia conventions and four-quadrant option used in Bridge.
 
+![Water and ground tracks of a prescribed starboard turn in an eastward current](../../figures/turn.svg)
+
+The heading returns to north after ten minutes. The current has carried the ship 300 m east. This [kinematic illustration](../../figures/README.md#current-during-a-turn) prescribes the motion independently of the MMG forces. See also the [Barcelona simulator views](../../figures/README.md#barcelona).
+
 ## Evidence and limits
 
 The implementation is private. Hull coefficients, steering response and propeller behaviour must be checked for each vessel. No complete vessel validation is included here.

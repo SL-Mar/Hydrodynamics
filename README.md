@@ -1,14 +1,43 @@
 # SL-Mar Hydrodynamics
 
-Eight models across four families. Each **Theoretical view** explains the physics, assumptions and limits, with references to the state of the art.
+Eight models for ship performance, rolling, manoeuvring and sailing. Each **Theoretical view** explains the physics, assumptions and limits.
 
-[Collected PDF](theoretical-view.pdf) · [LaTeX source](theoretical-view.tex) · [Rust source](sailing-ship-dynamics/sail-aerodynamics/solver/src/) · [Verification examples](README.md#verification)
+[Model catalogue](#catalogue) · [Collected PDF](theoretical-view.pdf) · [LaTeX source](theoretical-view.tex) · [Rust sail solver](sailing-ship-dynamics/sail-aerodynamics/solver/) · [Verification](#verification)
+
+<table>
+<tr>
+  <th width="50%"><a href="figures/README.md#barcelona">Barcelona · Tanker berthing</a></th>
+  <th width="50%"><a href="figures/README.md#rovinj">Rovinj · Sailing close-hauled</a></th>
+</tr>
+<tr>
+  <td><img src="figures/barcelona.png" alt="Tugs assisting a tanker at berth 32G in the Barcelona simulation"></td>
+  <td><img src="figures/rovinj.png" alt="Pressure differences on the sails of a close-hauled yacht in the Rovinj simulation"></td>
+</tr>
+</table>
+
+[SLMar Bridge gallery](figures/README.md) · [Watch the tanker approach](https://www.youtube.com/watch?v=eGxvuttmwak) · [Watch the Elan 333 at Rovinj](https://www.youtube.com/watch?v=tIIffaT4uus)
+
+## Engineering studies
+
+SL Mar provides vessel-specific hydrodynamic modelling, calibration, simulation and software integration. For a study, send the vessel type, the question you need answered and the data available. Please keep vessel records private.
+
+[contact@slmar.co](mailto:contact@slmar.co) · [slmar.co](https://slmar.co/)
+
+## Reproducible examples
+
+| [Propulsion power](ship-performance/reduced/README.md) | [Roll amplification](rolling-model/synchronous/README.md) |
+| :---: | :---: |
+| ![Calm-water demand reaches 3 MW at 10 knots](figures/power.svg) | ![At a 12 second encounter period the roll gain falls from 10 to 5 when damping doubles](figures/roll.svg) |
+| [**Turning in current**](ship-dynamics/mmg/README.md) | [**Sail pressure**](sailing-ship-dynamics/sail-aerodynamics/README.md) |
+| ![A prescribed ten-minute turn ends 300 metres east of the start](figures/turn.svg) | ![Signed pressure differences on the mainsail and genoa from the Rust example](figures/pressure.svg) |
+
+[Rebuild the four figures](figures/README.md#reproduce-the-figures) from the synthetic examples and the Rust sail solver. The turn uses a prescribed yaw rate. The [current evidence](#current-evidence) describes what has been tested for each model.
 
 ## Contribute a ship model
 
 [**Choose a specification and download a template**](CONTRIBUTING.md#model-files) · [Check a file](CONTRIBUTING.md#check-a-file) · [Run a solver](ADAPTERS.md) · [Send a contribution](CONTRIBUTING.md#send-a-contribution)
 
-The [WindMar examples](ship-performance/format/README.md) use the fitted JSON format. The six other templates are draft exchange formats for engineering review. You can check all eight locally without running the simulators.
+The [WindMar examples](ship-performance/format/README.md) use the fitted JSON format. The six other templates are draft exchange formats for engineering review. You can copy, modify and check all eight locally for evaluation. See [access and reuse](LICENSES.md) for the scope of the Rust licence and other uses.
 
 ## Catalogue
 

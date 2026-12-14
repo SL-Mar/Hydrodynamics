@@ -6,6 +6,10 @@
 
 Sail loads drive the hull. Keel and rudder forces, drag, righting and damping determine the resulting motion and the next apparent wind.
 
+![Mainsheet, genoa sheet, heel, speed, apparent wind angle, drive and side force for two trim strategies as heading changes](../../figures/trim.png)
+
+The [Rovinj simulator comparison](../../figures/README.md#rovinj) follows two trim strategies through a full turn. Read each column at the same heading. The two runs may reach it at different times.
+
 ## Evidence and limits
 
 Coupled prototype with planar motion and heel. The righting arm is approximate. No independent full-motion validation is claimed.
