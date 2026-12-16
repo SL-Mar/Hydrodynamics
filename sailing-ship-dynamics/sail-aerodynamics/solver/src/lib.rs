@@ -22,6 +22,7 @@
 //! See [model] for equations and limits and [abi] for the C interface.
 
 mod pressure;
+pub use pressure::{PressureOptions, GRID_POINTS};
 
 /// One instantaneous rig state. All fields must be finite.
 #[derive(Clone, Copy, Debug, Default)]
@@ -102,7 +103,7 @@ impl Solution {
 /// Solver error. Discard the result and check the input state.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum Error {
-    /// Nonfinite input or fraction outside the closed unit interval.
+    /// Invalid state, fraction, external grid length or panel geometry.
     InvalidInput,
     /// Linear solve encountered a singular or nonfinite pivot.
     Singular,
@@ -128,6 +129,41 @@ impl std::error::Error for Error {}
 /// # Errors
 /// Returns [Error] for invalid input or a numerical failure.
 pub fn solve(i: Input) -> Result<Solution, Error> {
+    solve_configured(i, PressureOptions::default())
+}
+
+/// Solve the synthetic rig with explicit tack, coupling and rigidity settings.
+///
+/// # Errors
+/// Returns [Error] for invalid input or a numerical failure.
+pub fn solve_configured(i: Input, options: PressureOptions) -> Result<Solution, Error> {
+    evaluate(i, options, None)
+}
+
+/// Use caller-sampled surfaces with the same 8 × 6 panels per sail.
+///
+/// Supply [GRID_POINTS] triples in metres, ordered main then genoa, row then column.
+/// Each surface has 17 foot-to-head rows and 25 luff-to-leech columns.
+/// Coordinates are aft, starboard, up in the unheeled rig frame. Sample at
+/// h = 0.999 * row / 16 and t = column / 24. Angles set the wake reference.
+/// Supply the already shaped surfaces. Fractions select absent (0) or present (1).
+/// Geometry is borrowed only for this call and bypasses the demo cache.
+///
+/// # Errors
+/// Returns [Error] for invalid input, degenerate panels or a numerical failure.
+pub fn solve_grid(
+    i: Input,
+    points: &[[f64; 3]],
+    options: PressureOptions,
+) -> Result<Solution, Error> {
+    evaluate(i, options, Some(points))
+}
+
+fn evaluate(
+    i: Input,
+    options: PressureOptions,
+    grid: Option<&[[f64; 3]]>,
+) -> Result<Solution, Error> {
     if ![i.main_fraction, i.genoa_fraction]
         .iter()
         .all(|v| (0.0..=1.0).contains(v))
@@ -146,8 +182,7 @@ pub fn solve(i: Input) -> Result<Solution, Error> {
         i.yaw_rad_s,
     ];
     let mut v = [0.; 116];
-    // SAFETY: separate aligned arrays have exactly the ABI lengths and remain live through the call.
-    let code = unsafe { pressure::slmar_v1(a.as_ptr(), a.len(), v.as_mut_ptr(), v.len()) };
+    let code = pressure::configured(&a, &mut v, None, grid, options);
     match code {
         0 => Ok(Solution {
             main: Sail::parse(&v, 0),

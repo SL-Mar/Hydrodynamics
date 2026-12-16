@@ -2,6 +2,12 @@
 
 Rust callers can use solve(Input) and read the named fields of Solution. The demonstration C symbol is declared in include/slmar.h. The ABI is an array of 9 doubles in and 116 doubles out. All indices are zero-based. The shared library is built with cargo build --release --locked --offline.
 
+## Optional Rust inputs
+
+`solve_configured(input, options)` selects pressure settings on the demonstration rig. `PressureOptions::default()` leaves camber-based tack and both rigidity flags off. `rigid[0]` selects the main and `rigid[1]` the genoa. Both C symbols retain their existing defaults and array lengths.
+
+`solve_grid(input, points, options)` uses exactly 850 triples (`GRID_POINTS`) in the [external grid layout](examples/README.md#external-grid). Geometry uses aft-positive x. Input velocity and output forces use forward-positive x. Each fraction must be 0 or 1. Both surfaces must be supplied, including finite placeholders for any disabled sail. The solver rejects a wrong point count, nonfinite coordinates, zero panel area or a vanishing horizontal chord on an active row. Callers remain responsible for panel orientation, distortions and self-intersection. The [pressure settings](MODEL.md#optional-pressure-settings) describe the set side used for pressure sign.
+
 ## Inputs
 
 | Index | Quantity | Convention |

@@ -15,6 +15,16 @@ The dimensions below describe the fixed interface. The [parameterised interface]
 
 This deliberately fictional rig has no operational vessel profile. The main uses a 3.50 m root chord, approximately 10.00 m span and a taper with a roach term. The genoa has a 4.00 m root chord and rotates about the inclined forestay. The fractions change the main height and the genoa chord differently. The surfaces have prescribed camber. Reefing and furling are geometric approximations. The kernel omits mast interference, fabric elasticity, twist controls, flutter and time-resolved wake evolution.
 
+## Optional pressure settings
+
+The default flexible path uses each row’s chord angle for pressure sign, the foot angle for wake side and the lowest row for coupling. A twisted sail can cross the centreline without changing its camber side.
+
+With `camber_tack`, sum the vertical components of chord × midchord offset over the eight row centres, weighted by the local luff segment length. Both vectors start at the luff. The sign of this sum selects the whole sail’s set side. An exactly zero sum falls back to the signed foot angle. The wake leaves at the input foot angle plus 11° times this side. The same side sets pressure sign. The coupling weight is the area-weighted mean attached fraction over 48 panels. Each sail’s weight controls how much of the coupled circulation the other sail uses.
+
+With either camber-based tack or rigidity for that sail, the incidence calculation wraps the difference between mean rig-plane wind angle and the local chord angle before multiplying by the set side. A rigid sail uses unit fill and absolute incidence for separation. It can carry reversed loads. A flexible sail keeps the luffing function. Roll and yaw affect local velocities in both cases. These switches change an empirical approximation. They do not model structural stiffness or solve cloth deformation.
+
+External surfaces bypass the geometry cache. Built-in cache entries distinguish tack modes because the wake can change. Rigidity is evaluated on each call. The same fixed core radii and wake length apply at every physical scale, so geometric scaling can change the relative strength of regularisation.
+
 ## Why the frame matters
 
 The solver uses a level frame aligned with heading for the external loads. A viewer attached to the deck also rotates with heel. The Rust method Solution::hull_force_n applies the inverse heel rotation to the total force once. Turning the camera has no effect on the calculated loads.

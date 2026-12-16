@@ -2,7 +2,7 @@
 
 ## Rust sail solver
 
-The [slmar-sail 0.3.0-demo.1 package](sailing-ship-dynamics/sail-aerodynamics/solver/) carries its own [Apache License 2.0](sailing-ship-dynamics/sail-aerodynamics/solver/LICENSE) and [NOTICE](sailing-ship-dynamics/sail-aerodynamics/solver/NOTICE). The [upstream comparison projects](sailing-ship-dynamics/sail-aerodynamics/solver/SOURCES.md) are separate downloads with their own licences.
+The [slmar-sail 0.3.0-demo.2 package](sailing-ship-dynamics/sail-aerodynamics/solver/) carries its own [Apache License 2.0](sailing-ship-dynamics/sail-aerodynamics/solver/LICENSE) and [NOTICE](sailing-ship-dynamics/sail-aerodynamics/solver/NOTICE). The [upstream comparison projects](sailing-ship-dynamics/sail-aerodynamics/solver/SOURCES.md) are separate downloads with their own licences.
 
 ## Rest of the library
 

@@ -26,6 +26,30 @@ Read down the plot at **150°**. The trained controller (turquoise) has eased th
 
 [Watch the Elan 333 at Rovinj](https://www.youtube.com/watch?v=tIIffaT4uus) · [Coupled sailing model](../sailing-ship-dynamics/coupled/README.md)
 
+## Rovinj manoeuvres
+
+[Read the article and validation gates](../sailing-ship-dynamics/sail-aerodynamics/ac33/README.md) · [Rust implementation](../sailing-ship-dynamics/sail-aerodynamics/solver/)
+
+These two uncut SLMar Bridge recordings show Zvezda under full sail in 12 kn of true wind with no engine power or current. The operator inputs were scripted. Read event times from the exercise clock. The tack opens with a short pause and the gybe starts at exercise time 3 s.
+
+| Recording | Wind from | Exercise clock | Speed over ground |
+| --- | --- | --- | --- |
+| [Tack · 32.04 s](https://raw.githubusercontent.com/SL-Mar/Hydrodynamics/main/figures/rovinj-tack.mp4) | 046° true | Apparent wind at the rig crosses the bow at 10.1 s. The boom and genoa clew cross at 10.5 s. True wind crosses the bow at 11.0 s. | Minimum 2.43 kn, ends at 4.44 kn |
+| [Gybe · 34.54 s](https://raw.githubusercontent.com/SL-Mar/Hydrodynamics/main/figures/rovinj-gybe.mp4) | 094° true | True wind crosses the stern at 17.5 s. The boom follows at 18.4 s and the genoa clew at 19.5 s. | Minimum 3.88 kn, ends at 6.37 kn |
+
+[![Tack in SLMar Bridge](rovinj-tack.jpg)](rovinj-tack.mp4)
+
+[![Gybe in SLMar Bridge](rovinj-gybe.jpg)](rovinj-gybe.mp4)
+
+The same signed colour scale applies to both sails in every frame. Grey indicates near-zero pressure difference. The scale gives extra colour resolution near zero. During the initial roll on the tack one panel briefly exceeded the negative colour limit of −80 Pa, reaching −91.53 Pa. The numbers retain the full range. The gybe ends with speed recovering and the trim indicator still reporting possible separation on the main.
+
+SL-Mar recorded both exercises in SLMar Bridge 0.1.3-fleet.15.pa2b with SmallCraft 0.2.0, the Zvezda 0.2.0 flexible kernel and Unreal Engine 5.8.2. The silent H.264 recordings are 1920 × 1080 at 24 fps and 1× exercise speed. The 3D viewport updates asynchronously. The skyline is a geometric reconstruction, with [Georg Karl Ell’s Rovinj panorama](https://commons.wikimedia.org/wiki/File:Kroatien_Rovinj_Panorama_Altstadt.jpg) as a visual reference ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
+
+| File | Frames | SHA-256 |
+| --- | ---: | --- |
+| [rovinj-tack.mp4](rovinj-tack.mp4) | 769 | `64cfdd38a371790624b30bf3be5002391b4b9cc5d9e26e1b9c4fb091b25eb66a` |
+| [rovinj-gybe.mp4](rovinj-gybe.mp4) | 829 | `8501fb1cf4adebd12cd27f6d9ec45ea7a76ace1200fd8f0f1a02e527b2aa7326` |
+
 ## Reproduce the figures
 
 From the repository root, use Python 3.10 or later and Rust with Cargo 1.89 or later. [The script](build.py) uses the Python standard library and runs the public Rust example offline. The simulator captures above are separate PNG files.

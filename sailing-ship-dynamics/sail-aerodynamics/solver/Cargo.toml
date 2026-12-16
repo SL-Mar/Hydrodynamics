@@ -1,6 +1,6 @@
 [package]
 name = "slmar-sail"
-version = "0.3.0-demo.1"
+version = "0.3.0-demo.2"
 license = "Apache-2.0"
 edition = "2021"
 rust-version = "1.89"

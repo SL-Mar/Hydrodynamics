@@ -1,6 +1,6 @@
-# Evidence for SLMar Sail 0.3.0-demo.1
+# Evidence for SLMar Sail 0.3.0-demo.2
 
-The following comparisons cover the fixed interface. Run the [adapter tests](../../../ADAPTERS.md) for changes to rig geometry, density and cache isolation.
+The original comparisons cover the fixed interface. The additional grid checks use synthetic shapes. Run the [adapter tests](../../../ADAPTERS.md) for changes to rig geometry, density and cache isolation.
 
 ## What can be reproduced offline?
 
@@ -9,7 +9,7 @@ Run `python3 verify.py` from this package directory on Linux. Use Python 3.10 or
 | Check | Acceptance rule | Observed |
 | --- | --- | --- |
 | Source and data identity | SHA-256 matches for the numerical source and both CSV files | All matched |
-| Rust and C | Rust tests, documentation example, release build, examples and ABI error handling succeed | 7 integration tests and 1 documentation test passed. Both examples returned 436.358 N forward |
+| Rust and C | Rust tests, documentation example, release build, examples and ABI error handling succeed | 2 unit tests, 10 integration tests and 1 documentation test passed. Both examples returned 436.358 N forward |
 | [Synthetic inputs](tests/README.md) | Every output finite and absolute difference ≤ 1e-8 + 1e-10 × absolute reference value | 144 × 116 values, largest absolute difference 0 |
 | Panel integration | Reconstruct panel area vectors from two triangles. Compare force, yaw and heel components together using Euclidean distance < 1e-8. Combined pitch error < 1e-8 | Passed in three rig states |
 | Line of action | With force F, moment M and line point r, require the magnitude of (M − r × F) × F below 1e-6 in SI units | Passed in all three states |
@@ -17,6 +17,12 @@ Run `python3 verify.py` from this package directory on Linux. Use Python 3.10 or
 | Mesh sensitivity | Reproduce each recorded coarse-to-fine percentage within 0.01 percentage points | Six cases passed |
 
 These are numerical regression thresholds. For instance, a repeatable pressure field can still have a physical bias. The panel test reconstructs the prescribed geometry independently but uses the same modelling assumptions.
+
+## Optional settings and supplied surfaces
+
+The twisted synthetic surface changes chord sign while keeping a single camber side. The test checks the actual wake segment angle in all eight rows and compares coupling with a separate sum weighted by panel area. The sampled demonstration grid reproduces all 116 outputs within 1e−8 for every combination of tack and independent rigidity flags. The mirror test includes signed zero, heel and angular rates. Changing the supplied geometry at the same input angles must change the forces.
+
+The verifier also sends a synthetic two-sail grid through the command-line example in four modes and rejects invalid mode, truncated and oversized requests. These tests establish numerical behaviour. They provide no independent physical pressure or power measurement.
 
 ## Direct comparison with pySailingVLM
 

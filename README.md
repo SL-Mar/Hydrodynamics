@@ -2,7 +2,7 @@
 
 Eight models for ship performance, rolling, manoeuvring and sailing. Each **Theoretical view** explains the physics, assumptions and limits.
 
-[Model catalogue](#catalogue) · [Collected PDF](theoretical-view.pdf) · [LaTeX source](theoretical-view.tex) · [Rust sail solver](sailing-ship-dynamics/sail-aerodynamics/solver/) · [Verification](#verification)
+[Development log](#development-log) · [Model catalogue](#catalogue) · [Collected PDF](theoretical-view.pdf) · [LaTeX source](theoretical-view.tex) · [Rust sail solver](sailing-ship-dynamics/sail-aerodynamics/solver/) · [Verification](#verification)
 
 <table>
 <tr>
@@ -16,6 +16,21 @@ Eight models for ship performance, rolling, manoeuvring and sailing. Each **Theo
 </table>
 
 [SLMar Bridge gallery](figures/README.md) · [Watch the tanker approach](https://www.youtube.com/watch?v=eGxvuttmwak) · [Watch the Elan 333 at Rovinj](https://www.youtube.com/watch?v=tIIffaT4uus)
+
+## Development log
+
+### 16 December 2026 · Rust sail solver 0.3.0-demo.2
+
+**[From sail pressure to boat speed](sailing-ship-dynamics/sail-aerodynamics/ac33/README.md)** follows two SLMar Bridge manoeuvres and asks how to test the physics behind them.
+
+| [Rovinj tack · 32 s](https://raw.githubusercontent.com/SL-Mar/Hydrodynamics/main/figures/rovinj-tack.mp4) | [Rovinj gybe · 35 s](https://raw.githubusercontent.com/SL-Mar/Hydrodynamics/main/figures/rovinj-gybe.mp4) |
+| --- | --- |
+| [![Loaded sails before the tack](figures/rovinj-tack.jpg)](https://raw.githubusercontent.com/SL-Mar/Hydrodynamics/main/figures/rovinj-tack.mp4) | [![Loaded sails on the first reach](figures/rovinj-gybe.jpg)](https://raw.githubusercontent.com/SL-Mar/Hydrodynamics/main/figures/rovinj-gybe.mp4) |
+
+The [Rust update](sailing-ship-dynamics/sail-aerodynamics/solver/CHANGELOG.md) adds an external geometry interface, optional rigid loading, camber-based tack estimation and area-weighted sail interaction. Existing callers retain the flexible behaviour seen in the [recordings](figures/README.md#rovinj-manoeuvres).
+
+* **Gate 1 · Sail pressure.** The updated model reduced the root mean square error in pressure coefficient difference from 1.063 to 0.733 at tunnel scale on one AC33 trim. Three signs remain wrong. [Reproduce the comparison](sailing-ship-dynamics/sail-aerodynamics/ac33/README.md#reproduce-the-comparison).
+* **Gate 2 · Boat speed.** [Recreate each yacht’s polar](sailing-ship-dynamics/sail-aerodynamics/polars/README.md) with its own hull, appendages, loading and sail plan. Zvezda still lacks a matched independent polar.
 
 ## Engineering studies
 
@@ -51,7 +66,7 @@ The **validation gate** describes the evidence required for acceptance. [Current
 |  | [Parametric](rolling-model/parametric/README.md) | [**Draft**](rolling-model/parametric/SPECIFICATION.md) | [PDF](rolling-model/parametric/theoretical-view-parametric.pdf) · [LaTeX](rolling-model/parametric/theoretical-view-parametric.tex) | Private | Inertial measurements at sea |
 | [Ship dynamics model](ship-dynamics/README.md) | [MMG](ship-dynamics/mmg/README.md) | [**Draft**](ship-dynamics/mmg/SPECIFICATION.md) | [PDF](ship-dynamics/mmg/theoretical-view-mmg.pdf) · [LaTeX](ship-dynamics/mmg/theoretical-view-mmg.tex) | Private | Pilot assessment and high-frequency AIS |
 |  | [Integrated](ship-dynamics/integrated/README.md) | [**Draft**](ship-dynamics/integrated/SPECIFICATION.md) | [PDF](ship-dynamics/integrated/theoretical-view-integrated.pdf) · [LaTeX](ship-dynamics/integrated/theoretical-view-integrated.tex) | Planned | Pilot assessment and high-frequency AIS |
-| [Sailing ship dynamics models](sailing-ship-dynamics/README.md) | [Sail aerodynamics](sailing-ship-dynamics/sail-aerodynamics/README.md) | [**Draft**](sailing-ship-dynamics/sail-aerodynamics/SPECIFICATION.md) | [PDF](sailing-ship-dynamics/sail-aerodynamics/theoretical-view-sail-aerodynamics.pdf) · [LaTeX](sailing-ship-dynamics/sail-aerodynamics/theoretical-view-sail-aerodynamics.tex) | [slmar-sail 0.3.0-demo.1](sailing-ship-dynamics/sail-aerodynamics/solver/) | Skipper trim assessment and measured loads |
+| [Sailing ship dynamics models](sailing-ship-dynamics/README.md) | [Sail aerodynamics](sailing-ship-dynamics/sail-aerodynamics/README.md) | [**Draft**](sailing-ship-dynamics/sail-aerodynamics/SPECIFICATION.md) | [PDF](sailing-ship-dynamics/sail-aerodynamics/theoretical-view-sail-aerodynamics.pdf) · [LaTeX](sailing-ship-dynamics/sail-aerodynamics/theoretical-view-sail-aerodynamics.tex) | [slmar-sail 0.3.0-demo.2](sailing-ship-dynamics/sail-aerodynamics/solver/) | Skipper trim assessment and measured loads |
 |  | [Coupled motion](sailing-ship-dynamics/coupled/README.md) | [**Draft**](sailing-ship-dynamics/coupled/SPECIFICATION.md) | [PDF](sailing-ship-dynamics/coupled/theoretical-view-coupled.pdf) · [LaTeX](sailing-ship-dynamics/coupled/theoretical-view-coupled.tex) | Private | Skipper manoeuvres and measured motion |
 
 Only the Rust sail solver is included. It calculates pressures, forces and moments. The coupled model also needs hull forces, righting moments and a motion solver to predict speed, heel and leeway.
@@ -92,7 +107,7 @@ Have skippers repeat defined trim changes and manoeuvres. Record wind and contro
 
 **Rolling and ship dynamics** · No passing assessment is documented here. The integrated dynamics model remains a proposal.
 
-**Sailing** · [Numerical checks](sailing-ship-dynamics/sail-aerodynamics/solver/VALIDATION.md) cover the Rust solver. Measured rig loads and skipper assessments of coupled motion remain outstanding.
+**Sailing** · [Numerical checks](sailing-ship-dynamics/sail-aerodynamics/solver/VALIDATION.md) cover the Rust solver. The [AC33 comparison](sailing-ship-dynamics/sail-aerodynamics/ac33/) uses digitised pressure differences for one trim. Measured rig loads and skipper assessments of coupled motion remain outstanding.
 
 ## Verification
 

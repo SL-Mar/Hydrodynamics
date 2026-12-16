@@ -12,13 +12,13 @@ The [loads example](solver/examples/loads.rs) returns 436 N forward and 1,798 N 
 
 ## Rust solver
 
-[slmar-sail 0.3.0-demo.1](solver/) · [Source code](solver/src/) · [Run the examples](solver/examples/) · [Offline verification](solver/VALIDATION.md) · [Apache 2.0](solver/LICENSE)
+[slmar-sail 0.3.0-demo.2](solver/) · [Source code](solver/src/) · [Run the examples](solver/examples/) · [Offline verification](solver/VALIDATION.md) · [Apache 2.0](solver/LICENSE)
 
 The solver receives the rig state and apparent airflow and returns pressure samples, forces and moments. The host advances the boat and updates the apparent wind. The [coupled motion model](../coupled/README.md) describes that step.
 
 ## Evidence and limits
 
-The kernel has numerical checks and a swept-wing comparison. No measured pressure distribution on the operating rig is included. This calculation alone cannot predict yacht speed or heel.
+The kernel has numerical checks, a swept-wing comparison and an [AC33 pressure comparison](ac33/README.md) using external geometry. No measured pressure distribution on the operating rig is included. This calculation alone cannot predict yacht speed or heel.
 
 ## State of the art
 
@@ -36,3 +36,5 @@ Numbers follow the Lab’s NAVMAR literature review of 13 December 2026. Letters
 With the main held fixed, how does a change in genoa trim affect the measured pressure field on both sails?
 
 [Sailing ship dynamics models](../README.md) · [All models](../../README.md#catalogue)
+
+[From sail pressure to boat speed](ac33/README.md) follows the Rovinj tack and gybe through two validation gates. [Gate 2](polars/README.md) defines a matched whole-boat polar comparison and includes an offline scorer.

@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "slmar-sail"
-version = "0.3.0-demo.1"
+version = "0.3.0-demo.2"

@@ -1,6 +1,6 @@
 # SLMar Sail
 
-A small Rust library that estimates the pressure difference across two sails and integrates it into forces and moments. This edition uses an invented demonstration rig and synthetic inputs. Experimental release 0.3.0-demo.1, licensed under [Apache-2.0](LICENSE).
+A small Rust library that estimates the pressure difference across two sails and integrates it into forces and moments. This edition uses an invented demonstration rig and synthetic inputs. Experimental release 0.3.0-demo.2, licensed under [Apache-2.0](LICENSE).
 
 ## Why resolve the sail surface?
 
@@ -21,6 +21,24 @@ cargo doc --offline --locked --no-deps --open
 ```
 
 With both sails full, boom and clew at −12°, and apparent air velocity of −7 m/s forward and −4 m/s starboard, the example gives **436.358 N forward, 1798.421 N to port and 157.948 N up** at zero heel. It prints two pressure grids from head to foot. See the [Rust example](examples/loads.rs), [C example](examples/load.c), [interface and sign conventions](ABI.md) and [model description](MODEL.md).
+
+## Prescribed shapes and twist
+
+`solve(input)` retains the flexible demonstration rig. To use the spanwise camber sign for the wake and pressure, enable `camber_tack`. This also weights coupling by the attached area of each sail. The two `rigid` flags independently disable luffing for prescribed shapes. Separation still applies.
+
+```rust
+use slmar_sail::{solve_configured, Input, PressureOptions};
+
+let options = PressureOptions { camber_tack: true, rigid: [true, false] };
+let state = Input {
+    main_fraction: 1.0, genoa_fraction: 1.0, boom_deg: -10.0, clew_deg: -15.0,
+    forward_mps: -7.0, starboard_mps: -3.0, ..Input::default()
+};
+let loads = solve_configured(state, options).unwrap();
+assert!(loads.main.force_n[0].is_finite());
+```
+
+For external shapes use `solve_grid(state, &points, options)` or the [binary example](examples/README.md#external-grid). It takes a sampled surface for each sail and returns the same 8 × 6 pressure layout and integrated loads as the demonstration. See [model assumptions](MODEL.md#optional-pressure-settings).
 
 ## How far has it been validated?
 
@@ -54,4 +72,4 @@ See [credits and source versions](SOURCES.md). This package contains the sail lo
 
 ## Intended use
 
-Research, numerical comparisons and simulator development. The geometry is specific to one rig. Luffing and separated flow are estimated. The calculated pressures and moments are unsuitable for structural design, operational trim advice or certified training assessments without further validation.
+Research, numerical comparisons and simulator development. The built-in geometry represents one fictional rig. External shapes require independent checks of scale and panel quality. Luffing and separated flow are estimated. The calculated pressures and moments are unsuitable for structural design, operational trim advice or certified training assessments without further validation.

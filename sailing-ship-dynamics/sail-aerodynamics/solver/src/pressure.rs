@@ -49,15 +49,24 @@ impl V {
     }
 }
 #[derive(Clone, Copy)]
-struct Surface {
+struct Surface<'a> {
+    grid: Option<&'a [[f64; 3]]>,
     rig: Option<[f64; 6]>,
     jib: bool,
     fraction: f64,
     angle: f64,
 }
-impl Surface {
+impl Surface<'_> {
     // Fictional test rig with a three metre foretriangle base.
     fn point(self, h: f64, t: f64) -> V {
+        if let Some(grid) = self.grid {
+            // Callers sample half rows and quarter chords, including both endpoints.
+            let row = (h / 0.999 * (2 * H) as f64).round() as usize;
+            let col = (t * (4 * C) as f64).round() as usize;
+            let index = (usize::from(self.jib) * (2 * H + 1) + row) * (4 * C + 1) + col;
+            let [x, y, z] = grid[index];
+            return V(x, y, z);
+        }
         let a = self.angle;
         let d = self.fraction;
         let (sn, cs) = a.sin_cos();
@@ -155,13 +164,60 @@ fn field(p: V, ring: [V; 4], core: f64) -> V {
         + segment(p, c, d, core)
         + segment(p, d, a, core)
 }
-fn panels(g: [f64; 4], rig: Option<[f64; 6]>) -> Vec<Cell> {
+
+/// Optional treatment of twisted and prescribed shapes. Both flags default to off.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PressureOptions {
+    /// Use span-integrated camber for set side and area-average the coupling.
+    pub camber_tack: bool,
+    /// Prescribed shapes cannot luff. Order is main, genoa.
+    pub rigid: [bool; 2],
+}
+
+impl Surface<'_> {
+    fn set_side(self) -> f64 {
+        // The chord of a twisted sail can cross the centreline. The signed
+        // area between the chord and midchord still identifies the camber.
+        let mut volume = 0.;
+        let dh = 0.999 / H as f64;
+        for row in 0..H {
+            let h = (row as f64 + 0.5) * dh;
+            let luff = self.point(h, 0.);
+            let chord = self.point(h, 1.) - luff;
+            let mid = self.point(h, 0.5) - luff;
+            let span = self.point((row + 1) as f64 * dh, 0.) - self.point(row as f64 * dh, 0.);
+            volume += chord.cross(mid).2 * span.len();
+        }
+        if volume == 0. {
+            self.angle.signum()
+        } else {
+            volume.signum()
+        }
+    }
+}
+
+/// Number of three-component samples for two externally supplied sail surfaces.
+pub const GRID_POINTS: usize = 2 * (2 * H + 1) * (4 * C + 1);
+
+struct Lattice {
+    cells: Vec<Cell>,
+    sides: [f64; 2],
+}
+
+fn panels(
+    g: [f64; 4],
+    rig: Option<[f64; 6]>,
+    grid: Option<&[[f64; 3]]>,
+    camber_tack: bool,
+) -> Result<Lattice, i32> {
+    let mut sides = [0.; 2];
     let mut cells = Vec::new();
     for sail in 0..2 {
         if g[sail] <= 0.001 {
             continue;
         }
         let surf = Surface {
+            grid,
             rig,
             jib: sail == 1,
             fraction: g[sail],
@@ -169,7 +225,12 @@ fn panels(g: [f64; 4], rig: Option<[f64; 6]>) -> Vec<Cell> {
         };
         // Fixed wake leaves each leech 11 degrees off the chord. Geometry is frozen
         // during the steady solve. The downstream closure is 1,400 m away.
-        let theta = surf.angle + surf.angle.signum() * 11. * RAD;
+        sides[sail] = if camber_tack {
+            surf.set_side()
+        } else {
+            surf.angle.signum()
+        };
+        let theta = surf.angle + sides[sail] * 11. * RAD;
         let wake = V(theta.cos(), theta.sin(), 0.) * 1400.;
         for i in 0..H {
             let p = |j: f64, t: f64| surf.point((i as f64 + j) / H as f64 * 0.999, t / C as f64);
@@ -178,6 +239,9 @@ fn panels(g: [f64; 4], rig: Option<[f64; 6]>) -> Vec<Cell> {
                 let (a, b, c, d) = (p(0., t), p(1., t), p(1., t + 1.), p(0., t + 1.));
                 let av = (c - a).cross(b - d) * (-0.5);
                 let area = av.len();
+                if grid.is_some() && (!area.is_finite() || area <= 0.) {
+                    return Err(-2);
+                }
                 let normal = av * (1. / area);
                 let x = p(0., t + 0.25);
                 let y = p(1., t + 0.25);
@@ -188,6 +252,9 @@ fn panels(g: [f64; 4], rig: Option<[f64; 6]>) -> Vec<Cell> {
                 };
                 let collocation = (p(0., t + 0.75) + p(1., t + 0.75)) * 0.5;
                 let chord = p(0.5, C as f64) - p(0.5, 0.);
+                if grid.is_some() && (!chord.0.hypot(chord.1).is_normal()) {
+                    return Err(-2);
+                }
                 cells.push(Cell {
                     sail,
                     local: i * C + k,
@@ -203,7 +270,7 @@ fn panels(g: [f64; 4], rig: Option<[f64; 6]>) -> Vec<Cell> {
             }
         }
     }
-    cells
+    Ok(Lattice { cells, sides })
 }
 fn incident(p: V, u: [f64; 5]) -> V {
     V(
@@ -274,18 +341,75 @@ fn smooth(x: f64) -> f64 {
 fn gamma(p: &Cell, flow: [f64; 5]) -> f64 {
     p.response.iter().zip(flow).map(|(x, y)| x * y).sum()
 }
-fn evaluate(cells: &[Cell], flow: [f64; 5], heel: f64, out: &mut [f64], rho: f64) {
+// Use mean rig-plane wind to classify separation. Roll impulses belong
+// to the circulation solve. Legacy flexible operation keeps its arithmetic.
+fn activity(p: &Cell, wind: f64, side: f64, options: PressureOptions) -> (f64, f64) {
+    let rel = side * wind;
+    let rigid = options.rigid[p.sail];
+    let alpha = if options.camber_tack || rigid {
+        let delta = wind - p.incidence;
+        side * delta.sin().atan2(delta.cos())
+    } else {
+        rel - p.incidence.abs()
+    };
+    let (fill, separation_angle) = if rigid {
+        // Reversed incidence can carry a signed load on a fixed shape.
+        (1., alpha.abs())
+    } else {
+        (
+            smooth((alpha / RAD + 1.) / 11.) * smooth(rel / RAD / 12.),
+            alpha,
+        )
+    };
+    let attached = fill * (1. - smooth((separation_angle / RAD - 16.) / 27.));
+    (fill, attached)
+}
+
+fn coupling_weights(
+    cells: &[Cell],
+    wind: f64,
+    sides: [f64; 2],
+    options: PressureOptions,
+) -> [f64; 2] {
+    let mut coupling = [0.; 2];
+    for sail in cells.chunks(S) {
+        let p = &sail[0];
+        let i = p.sail;
+        coupling[i] = if options.camber_tack {
+            // A single row cannot represent the whole twisted sail.
+            let mut active = 0.;
+            let mut area = 0.;
+            for cell in sail {
+                active += cell.area * activity(cell, wind, sides[i], options).1;
+                area += cell.area;
+            }
+            active / area
+        } else if options.rigid[i] {
+            activity(p, wind, p.incidence.signum(), options).1
+        } else {
+            let rel = p.incidence.signum() * wind / RAD;
+            let alpha = rel - p.incidence.abs() / RAD;
+            smooth((alpha + 1.) / 11.) * smooth(rel / 12.) * (1. - smooth((alpha - 16.) / 27.))
+        };
+    }
+    coupling
+}
+
+fn evaluate(
+    lattice: &Lattice,
+    flow: [f64; 5],
+    heel: f64,
+    out: &mut [f64],
+    rho: f64,
+    options: PressureOptions,
+) {
+    let cells = &lattice.cells;
+    let sides = lattice.sides;
     let (s, c) = heel.sin_cos();
     let mut weight = [0.; 2];
     let mut pitch = 0.;
-    // Shed the influence of a sail as it luffs or enters separated flow.
-    let mut coupling = [0.; 2];
-    for p in cells.iter().step_by(S) {
-        let rel = p.incidence.signum() * flow[1].atan2(flow[0]) / RAD;
-        let alpha = rel - p.incidence.abs() / RAD;
-        coupling[p.sail] =
-            smooth((alpha + 1.) / 11.) * smooth(rel / 12.) * (1. - smooth((alpha - 16.) / 27.));
-    }
+    let wind = flow[1].atan2(flow[0]);
+    let coupling = coupling_weights(cells, wind, sides, options);
     let mut prev = 0.;
     out.fill(0.);
     for p in cells {
@@ -297,14 +421,12 @@ fn evaluate(cells: &[Cell], flow: [f64; 5], heel: f64, out: &mut [f64], rho: f64
         let line = p.ring[1] - p.ring[0];
         let q = 0.5 * rho * u.dot(u);
         let raw = rho * delta * u.cross(line).dot(p.normal) / p.area;
-        let side = p.incidence.signum();
-        // Use the mean rig-plane wind to classify separation, not the roll-rate
-        // impulse at a moving panel. That impulse is in the circulation solve.
-        let rel = side * flow[1].atan2(flow[0]);
-        let alpha = rel - p.incidence.abs();
-        // Empirical transition outside attached flow. Limits are estimates.
-        let fill = smooth((alpha / RAD + 1.) / 11.) * smooth(rel / RAD / 12.);
-        let attached = fill * (1. - smooth((alpha / RAD - 16.) / 27.));
+        let side = if options.camber_tack {
+            sides[p.sail]
+        } else {
+            p.incidence.signum()
+        };
+        let (fill, attached) = activity(p, wind, side, options);
         let vn = p.normal.dot(u);
         let bluff = 0.5 * rho * 1.25 * vn * vn.abs();
         let pressure =
@@ -355,8 +477,30 @@ fn evaluate(cells: &[Cell], flow: [f64; 5], heel: f64, out: &mut [f64], rho: f64
         }
     }
 }
-type Cache = std::collections::VecDeque<([f64; 4], Option<[f64; 6]>, Vec<Cell>)>;
-thread_local! {static CACHE:RefCell<Cache>=RefCell::new(Cache::new());}
+fn prepare(mut lattice: Lattice) -> Result<Lattice, i32> {
+    for part in lattice.cells.chunks_mut(S) {
+        if !solve(part) {
+            return Err(-3);
+        }
+        for cell in part {
+            cell.solo = cell.response
+        }
+    }
+    if lattice.cells.len() > S && !solve(&mut lattice.cells) {
+        return Err(-3);
+    }
+    Ok(lattice)
+}
+
+// Only the tack option changes geometry. Rigidity is evaluated for every flow.
+struct Cached {
+    key: [u64; 4],
+    rig: Option<[f64; 6]>,
+    camber_tack: bool,
+    lattice: Lattice,
+}
+type Cache = std::collections::VecDeque<Cached>;
+thread_local! { static CACHE: RefCell<Cache> = const { RefCell::new(Cache::new()) }; }
 /// Input fractions, signed main and genoa angles in degrees, apparent flow
 /// (forward, starboard), heel, roll rate, yaw rate. Output SI per sail:
 /// forward, starboard, up, yaw, heel, load centroid XYZ, 8x6 delta-p. Final four entries: combined central axis XYZ and pitch.
@@ -401,42 +545,154 @@ unsafe fn run(
         return -1;
     }
     let a = std::slice::from_raw_parts(input, n);
+    let out = std::slice::from_raw_parts_mut(output, m);
+    configured(a, out, rig, None, PressureOptions::default())
+}
+
+pub(crate) fn configured(
+    a: &[f64],
+    out: &mut [f64],
+    rig: Option<[f64; 6]>,
+    grid: Option<&[[f64; 3]]>,
+    options: PressureOptions,
+) -> i32 {
+    if a.len() != 9 || out.len() != OUT * 2 + 4 {
+        return -1;
+    }
     if a.iter().any(|x| !x.is_finite()) || a[0].min(a[1]) < 0. || a[0].max(a[1]) > 1.000001 {
         return -2;
     }
-    let key = [a[0], a[1], a[2], a[3]];
-    let out = std::slice::from_raw_parts_mut(output, m);
+    let g = [a[0], a[1], a[2], a[3]];
     let flow = [-a[4], a[5] * a[6].cos(), a[5] * a[6].sin(), a[7], a[8]];
-    CACHE.with(|store| {
-        let mut cache = store.borrow_mut();
-        let hit = cache.iter().position(|(g, profile, _)| {
-            *profile == rig && g.iter().zip(key).all(|(x, y)| x.to_bits() == y.to_bits())
-        });
-        if let Some(i) = hit {
-            cache.swap(0, i)
-        } else {
-            let mut p = panels(key, rig);
-            for part in p.chunks_mut(S) {
-                if !solve(part) {
-                    return -3;
-                }
-                for cell in part {
-                    cell.solo = cell.response
-                }
-            }
-            if p.len() > S && !solve(&mut p) {
-                return -3;
-            }
-            if cache.len() >= 256 {
-                cache.pop_back();
-            }
-            cache.push_front((key, rig, p));
-        }
-        evaluate(&cache[0].2, flow, a[6], out, rig.map_or(RHO, |r| r[5]));
+    let build = || panels(g, rig, grid, options.camber_tack).and_then(prepare);
+    let mut apply = |lattice: &Lattice| {
+        evaluate(lattice, flow, a[6], out, rig.map_or(RHO, |r| r[5]), options);
         if out.iter().all(|v| v.is_finite()) {
             0
         } else {
             -4
         }
+    };
+    if let Some(points) = grid {
+        if points.len() != GRID_POINTS
+            || points.iter().flatten().any(|x| !x.is_finite())
+            || a[..2].iter().any(|&v| v != 0. && v != 1.)
+        {
+            return -2;
+        }
+        // External shapes may differ even at identical angles. Never cache these.
+        return match build() {
+            Ok(lattice) => apply(&lattice),
+            Err(code) => code,
+        };
+    }
+    let key = g.map(f64::to_bits);
+    CACHE.with(|store| {
+        let mut cache = store.borrow_mut();
+        let hit = cache
+            .iter()
+            .position(|p| p.rig == rig && p.camber_tack == options.camber_tack && p.key == key);
+        if let Some(i) = hit {
+            cache.swap(0, i)
+        } else {
+            let lattice = match build() {
+                Ok(lattice) => lattice,
+                Err(code) => return code,
+            };
+            if cache.len() >= 256 {
+                cache.pop_back();
+            }
+            cache.push_front(Cached {
+                key,
+                rig,
+                camber_tack: options.camber_tack,
+                lattice,
+            });
+        }
+        apply(&cache[0].lattice)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn twisted_grid_uses_camber_for_wake_and_weights_by_area() {
+        // The chord starts on the positive side and crosses zero higher up.
+        // Camber stays negative. Vary chord width to exercise area weighting.
+        let mut points = vec![[0.; 3]; GRID_POINTS];
+        for row in 0..=2 * H {
+            let h = row as f64 / (2 * H) as f64;
+            for col in 0..=4 * C {
+                let t = col as f64 / (4 * C) as f64;
+                let x = t * (2. - h);
+                points[row * (4 * C + 1) + col] =
+                    [x, x * (0.2 - 0.8 * h) - 0.25 * t * (1. - t), 5. * h];
+            }
+        }
+        let g = [1., 0., 10., 0.];
+        let legacy = panels(g, None, Some(&points), false).unwrap();
+        let fixed = panels(g, None, Some(&points), true).unwrap();
+        assert_eq!(legacy.sides[0], 1.);
+        assert_eq!(fixed.sides[0], -1.);
+        for (lat, theta) in [(&legacy, 21.), (&fixed, -1.)] {
+            for leech in lat.cells.chunks_exact(C).map(|row| &row[C - 1]) {
+                let wake = leech.ring[2] - leech.ring[1];
+                assert!((wake.1.atan2(wake.0) / RAD - theta).abs() < 1e-12);
+            }
+        }
+        let opt = PressureOptions {
+            camber_tack: true,
+            rigid: [false; 2],
+        };
+        let wind = -14. * RAD;
+        let weight = coupling_weights(&fixed.cells, wind, fixed.sides, opt)[0];
+        let mut total = 0.;
+        let mut sum = 0.;
+        for p in &fixed.cells {
+            // All angles for this geometry are inside the principal interval.
+            let alpha = (p.incidence - wind) / RAD;
+            let attached = smooth((alpha + 1.) / 11.) * (1. - smooth((alpha - 16.) / 27.));
+            total += p.area;
+            sum += p.area * attached;
+        }
+        assert!(weight > 0. && weight < 1.);
+        assert!((sum / total - weight).abs() < 1e-14);
+    }
+
+    #[test]
+    fn sampled_demo_round_trip_all_modes() {
+        let a = [1., 1., -10., -16., -8., -3., -0.2, 0.03, 0.07];
+        let mut grid = Vec::new();
+        for j in 0..2 {
+            let sail = Surface {
+                grid: None,
+                rig: None,
+                jib: j == 1,
+                fraction: 1.,
+                angle: a[j + 2] * RAD,
+            };
+            for r in 0..=2 * H {
+                for c in 0..=4 * C {
+                    let p =
+                        sail.point(r as f64 / (2 * H) as f64 * 0.999, c as f64 / (4 * C) as f64);
+                    grid.push([p.0, p.1, p.2]);
+                }
+            }
+        }
+        for mode in [0, 1, 2, 3, 4, 5, 6, 7, 0] {
+            let options = PressureOptions {
+                camber_tack: mode & 1 != 0,
+                rigid: [mode & 2 != 0, mode & 4 != 0],
+            };
+            let mut demo = [0.; 116];
+            let mut sampled = [0.; 116];
+            assert_eq!(configured(&a, &mut demo, None, None, options), 0);
+            assert_eq!(configured(&a, &mut sampled, None, Some(&grid), options), 0);
+            for (x, y) in demo.into_iter().zip(sampled) {
+                assert!((x - y).abs() < 1e-8);
+            }
+        }
+    }
 }

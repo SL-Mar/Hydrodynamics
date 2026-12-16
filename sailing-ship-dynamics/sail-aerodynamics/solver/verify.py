@@ -5,6 +5,7 @@ import ctypes as ct
 import hashlib
 import math
 import os
+import struct
 import subprocess
 import sys
 import tempfile
@@ -238,6 +239,32 @@ def mesh(folder, base, src):
         )
 
 
+def external_grid(exe):
+    """Stream two synthetic surfaces, without retaining any geometry files."""
+    state = [1., 1., 10., -12., -7., -2., 0., 0., 0.]
+    values = state.copy()
+    for sail in range(2):
+        for row in range(17):
+            h = 0.999 * row / 16
+            for col in range(25):
+                t = col / 24
+                x = t * (2 - h)
+                y = x * (0.2 - 0.8*h - 0.4*sail) - 0.25*t*(1-t)
+                values.extend((x - 3*sail, y, 5*h))
+    data = struct.pack("<2559d", *values)
+    results = []
+    for mode in range(4):
+        raw = subprocess.check_output([exe, str(mode)], input=data)
+        out = struct.unpack("<116d", raw)
+        require(all(map(math.isfinite, out)), "nonfinite grid output")
+        results.append(raw)
+    require(len(set(results)) == 4, "grid modes indistinguishable")
+    for mode, payload in [("4", data), ("0", data[:-1]), ("2", data + b"x")]:
+        result = subprocess.run([exe, mode], input=payload, capture_output=True)
+        require(result.returncode != 0 and not result.stdout, "accepted malformed grid")
+    print("External grid passed four modes and three invalid requests")
+
+
 def main():
     if not sys.platform.startswith("linux"):
         raise SystemExit(
@@ -246,9 +273,14 @@ def main():
     src = Path("src/pressure.rs")
     require(
         digest(src)
-        == "d994ec1fbc5e089f3bf07afac0edc78ed8c8fff94c54f0ed4142d49883ffac52",
-        "unexpected 0.3.0-demo.1 kernel SHA-256",
+        == "5cd47c5fd11affe7739ac3430f8dd201fdb4c1a233f81c1a1b33075c44daf516",
+        "unexpected 0.3.0-demo.2 kernel SHA-256",
     )
+    for path, expected in [
+        ("src/lib.rs", "3e0a3b07fa3977c634ede74e84f85ea0df201d4306c1edf1011aca4970902411"),
+        ("examples/grid.rs", "303cef9833ad9ca26337bad321e2d14f1926948ca7cbabc34854b85dad916d6e"),
+    ]:
+        require(digest(path) == expected, f"unexpected source hash for {path}")
     with tempfile.TemporaryDirectory(prefix="sail-verify-") as name:
         tmp = Path(name)
         os.environ["CARGO_TARGET_DIR"] = str(tmp / "target")
@@ -257,6 +289,7 @@ def main():
             ("test", []),
             ("build", []),
             ("doc", ["--no-deps"]),
+            ("build", ["--example", "grid"]),
             ("run", ["--example", "loads"]),
         ]:
             run("cargo", action, "--locked", "--offline", "--release", *args)
@@ -274,6 +307,7 @@ def main():
             str(tmp / "load"),
         )
         run(str(tmp / "load"))
+        external_grid(tmp / "target/release/examples/grid")
         fn = solver(lib)
         replay(fn)
         integral(fn)
